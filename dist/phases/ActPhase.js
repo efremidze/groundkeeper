@@ -94,7 +94,7 @@ class ActPhase extends Phase_1.Phase {
         if (!context.config.actions?.generateReports) {
             return;
         }
-        const outputDir = context.config.output?.directory || '.caretaker';
+        const outputDir = context.config.output?.directory || '.groundkeeper';
         const outputFormat = context.config.output?.format || 'markdown';
         const outputPath = path.join(context.workingDirectory, outputDir);
         // Create output directory
@@ -139,7 +139,7 @@ class ActPhase extends Phase_1.Phase {
      */
     generateMarkdownReport(context) {
         const lines = [];
-        lines.push('# Caretaker Report');
+        lines.push('# Groundkeeper Report');
         lines.push('');
         lines.push(`Generated: ${new Date().toISOString()}`);
         lines.push('');

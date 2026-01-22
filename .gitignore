@@ -10,4 +10,4 @@ coverage/
 *.swo
 .idea/
 .vscode/
-.caretaker/
+.groundkeeper/

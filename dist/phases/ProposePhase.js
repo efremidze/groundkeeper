@@ -77,7 +77,7 @@ class ProposePhase extends Phase_1.Phase {
      */
     generateProposalDescription(changes, context) {
         const lines = [];
-        lines.push('# Caretaker Maintenance Report');
+        lines.push('# Groundkeeper Maintenance Report');
         lines.push('');
         lines.push('This proposal contains automated repository maintenance changes.');
         lines.push('');
@@ -105,7 +105,7 @@ class ProposePhase extends Phase_1.Phase {
             lines.push('## Review Required');
             lines.push('');
             lines.push('Please review these changes carefully before merging.');
-            lines.push('Caretaker does not auto-merge changes.');
+            lines.push('Groundkeeper does not auto-merge changes.');
         }
         lines.push('');
         lines.push('---');

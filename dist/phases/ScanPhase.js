@@ -108,7 +108,7 @@ class ScanPhase extends Phase_1.Phase {
      */
     async scanFiles(workingDir) {
         const files = [];
-        const ignoreDirs = new Set(['.git', 'node_modules', 'dist', '.caretaker']);
+        const ignoreDirs = new Set(['.git', 'node_modules', 'dist', '.groundkeeper']);
         const scanDirectory = (dir) => {
             const entries = fs.readdirSync(dir, { withFileTypes: true });
             for (const entry of entries) {

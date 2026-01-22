@@ -36,4 +36,4 @@ jobs:
       run: |
         node dist/cli.js --version
         node dist/cli.js init -d /tmp/test
-        cat /tmp/test/caretaker.yml
+        cat /tmp/test/groundkeeper.yml

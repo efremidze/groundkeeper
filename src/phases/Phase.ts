@@ -1,4 +1,4 @@
-import { CaretakerContext, PhaseResult } from '../types';
+import { GroundkeeperContext, PhaseResult } from '../types';
 
 /**
  * Base class for all phases
@@ -11,10 +11,10 @@ export abstract class Phase {
 
   /**
    * Execute the phase
-   * @param context Caretaker context
+   * @param context Groundkeeper context
    * @returns Phase result
    */
-  async execute(context: CaretakerContext): Promise<PhaseResult> {
+  async execute(context: GroundkeeperContext): Promise<PhaseResult> {
     console.log(`[${this.name}] Starting phase...`);
     const startTime = Date.now();
 
@@ -45,8 +45,8 @@ export abstract class Phase {
 
   /**
    * Run the phase logic
-   * @param context Caretaker context
+   * @param context Groundkeeper context
    * @returns Phase-specific data
    */
-  protected abstract run(context: CaretakerContext): Promise<any>;
+  protected abstract run(context: GroundkeeperContext): Promise<any>;
 }

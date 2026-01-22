@@ -1,7 +1,7 @@
 /**
- * Caretaker configuration schema
+ * Groundkeeper configuration schema
  */
-export interface CaretakerConfig {
+export interface GroundkeeperConfig {
     /**
      * Version of the configuration schema
      */
@@ -249,11 +249,11 @@ export interface Change {
 /**
  * Context passed through phases
  */
-export interface CaretakerContext {
+export interface GroundkeeperContext {
     /**
      * Configuration
      */
-    config: CaretakerConfig;
+    config: GroundkeeperConfig;
     /**
      * Current working directory
      */

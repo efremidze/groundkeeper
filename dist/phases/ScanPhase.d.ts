@@ -1,11 +1,11 @@
 import { Phase } from './Phase';
-import { CaretakerContext, ScanResult } from '../types';
+import { GroundkeeperContext, ScanResult } from '../types';
 /**
  * Scan phase - Scans the repository to collect information
  */
 export declare class ScanPhase extends Phase {
     name: string;
-    protected run(context: CaretakerContext): Promise<ScanResult>;
+    protected run(context: GroundkeeperContext): Promise<ScanResult>;
     /**
      * Get repository information
      */

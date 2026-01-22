@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Phase } from './Phase';
-import { CaretakerContext } from '../types';
+import { GroundkeeperContext } from '../types';
 
 /**
  * Act phase - Executes approved actions (only if allowed)
@@ -9,7 +9,7 @@ import { CaretakerContext } from '../types';
 export class ActPhase extends Phase {
   name = 'act';
 
-  protected async run(context: CaretakerContext): Promise<any> {
+  protected async run(context: GroundkeeperContext): Promise<any> {
     if (!context.results.propose) {
       throw new Error('Propose phase must be completed before act phase');
     }
@@ -50,7 +50,7 @@ export class ActPhase extends Phase {
   /**
    * Check if acting is allowed based on configuration
    */
-  private isActingAllowed(context: CaretakerContext): boolean {
+  private isActingAllowed(context: GroundkeeperContext): boolean {
     // Check if any action types are enabled
     const actions = context.config.actions;
     
@@ -64,12 +64,12 @@ export class ActPhase extends Phase {
   /**
    * Generate output reports
    */
-  private async generateOutputs(context: CaretakerContext): Promise<void> {
+  private async generateOutputs(context: GroundkeeperContext): Promise<void> {
     if (!context.config.actions?.generateReports) {
       return;
     }
 
-    const outputDir = context.config.output?.directory || '.caretaker';
+    const outputDir = context.config.output?.directory || '.groundkeeper';
     const outputFormat = context.config.output?.format || 'markdown';
     const outputPath = path.join(context.workingDirectory, outputDir);
 
@@ -92,7 +92,7 @@ export class ActPhase extends Phase {
   /**
    * Generate report in specified format
    */
-  private generateReport(context: CaretakerContext, format: string): string {
+  private generateReport(context: GroundkeeperContext, format: string): string {
     if (format === 'json') {
       return this.generateJsonReport(context);
     } else {
@@ -103,7 +103,7 @@ export class ActPhase extends Phase {
   /**
    * Generate JSON report
    */
-  private generateJsonReport(context: CaretakerContext): string {
+  private generateJsonReport(context: GroundkeeperContext): string {
     const report = {
       timestamp: new Date().toISOString(),
       repository: context.results.scan?.repository,
@@ -119,10 +119,10 @@ export class ActPhase extends Phase {
   /**
    * Generate Markdown report
    */
-  private generateMarkdownReport(context: CaretakerContext): string {
+  private generateMarkdownReport(context: GroundkeeperContext): string {
     const lines: string[] = [];
 
-    lines.push('# Caretaker Report');
+    lines.push('# Groundkeeper Report');
     lines.push('');
     lines.push(`Generated: ${new Date().toISOString()}`);
     lines.push('');

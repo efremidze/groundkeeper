@@ -1,10 +1,10 @@
-# Caretaker
+# Groundkeeper
 
 An open-source GitHub Actions repository maintenance tool that helps keep your repositories healthy and up-to-date.
 
 ## Features
 
-- **YAML-driven configuration** - Define maintenance rules in a simple `caretaker.yml` file
+- **YAML-driven configuration** - Define maintenance rules in a simple `groundkeeper.yml` file
 - **Read-only by default** - Safe to run without worrying about accidental changes
 - **Deterministic output** - Predictable and reviewable results
 - **Phase-based execution** - Clear separation: scan → analyze → plan → propose → act
@@ -16,12 +16,12 @@ An open-source GitHub Actions repository maintenance tool that helps keep your r
 ### As a CLI tool
 
 ```bash
-npm install -g @efremidze/caretaker
+npm install -g @efremidze/groundkeeper
 ```
 
 ### As a GitHub Action
 
-Add to your workflow file (e.g., `.github/workflows/caretaker.yml`):
+Add to your workflow file (e.g., `.github/workflows/groundkeeper.yml`):
 
 ```yaml
 name: Repository Maintenance
@@ -36,17 +36,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Run Caretaker
-        uses: efremidze/caretaker@v1
+      - name: Run Groundkeeper
+        uses: efremidze/groundkeeper@v1
         with:
-          config: caretaker.yml
+          config: groundkeeper.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Upload Report
         uses: actions/upload-artifact@v4
         with:
-          name: caretaker-report
-          path: .caretaker/
+          name: groundkeeper-report
+          path: .groundkeeper/
 ```
 
 ## Quick Start
@@ -54,10 +54,10 @@ jobs:
 1. **Initialize configuration**:
 
 ```bash
-caretaker init
+groundkeeper init
 ```
 
-This creates a `caretaker.yml` file in your repository.
+This creates a `groundkeeper.yml` file in your repository.
 
 2. **Edit configuration** to define your maintenance tasks:
 
@@ -84,54 +84,54 @@ actions:
   generateReports: true
 
 output:
-  directory: .caretaker
+  directory: .groundkeeper
   format: markdown
 ```
 
-3. **Run Caretaker**:
+3. **Run Groundkeeper**:
 
 ```bash
-caretaker run
+groundkeeper run
 ```
 
 ## Usage
 
 ### CLI Commands
 
-#### `caretaker run`
+#### `groundkeeper run`
 
 Run all phases (scan → analyze → plan → propose → act):
 
 ```bash
-caretaker run [options]
+groundkeeper run [options]
 
 Options:
-  -c, --config <path>      Path to configuration file (default: "caretaker.yml")
+  -c, --config <path>      Path to configuration file (default: "groundkeeper.yml")
   -d, --directory <path>   Working directory (default: current directory)
 ```
 
-#### `caretaker scan`
+#### `groundkeeper scan`
 
 Run only the scan phase:
 
 ```bash
-caretaker scan [options]
+groundkeeper scan [options]
 ```
 
-#### `caretaker analyze`
+#### `groundkeeper analyze`
 
 Run scan and analyze phases:
 
 ```bash
-caretaker analyze [options]
+groundkeeper analyze [options]
 ```
 
-#### `caretaker init`
+#### `groundkeeper init`
 
 Initialize a new configuration file:
 
 ```bash
-caretaker init [options]
+groundkeeper init [options]
 
 Options:
   -d, --directory <path>   Directory to create config in (default: current directory)
@@ -160,7 +160,7 @@ actions:                  # Actions to perform
   generateReports: boolean       # Generate reports (default: true)
 
 output:                   # Output settings
-  directory: string      # Output directory (default: ".caretaker")
+  directory: string      # Output directory (default: ".groundkeeper")
   format: string         # Output format: json, markdown, html (default: "markdown")
 ```
 
@@ -173,7 +173,7 @@ output:                   # Output settings
 
 ## Phases
 
-Caretaker runs in strict phases to ensure predictable and safe operation:
+Groundkeeper runs in strict phases to ensure predictable and safe operation:
 
 1. **Scan** - Collects information about the repository
    - Files, directories, metadata
@@ -202,37 +202,37 @@ Caretaker runs in strict phases to ensure predictable and safe operation:
 
 ### YAML is the Contract
 
-All maintenance rules are defined in `caretaker.yml`. This makes the tool's behavior explicit and version-controlled.
+All maintenance rules are defined in `groundkeeper.yml`. This makes the tool's behavior explicit and version-controlled.
 
 ### Read-only by Default
 
-Caretaker won't make changes unless explicitly configured to do so. By default, it only generates reports.
+Groundkeeper won't make changes unless explicitly configured to do so. By default, it only generates reports.
 
 ### Deterministic Output
 
-Given the same repository state and configuration, Caretaker produces the same results.
+Given the same repository state and configuration, Groundkeeper produces the same results.
 
 ### No Direct Commits
 
-Caretaker never commits directly to your repository. All changes go through PRs that require manual review.
+Groundkeeper never commits directly to your repository. All changes go through PRs that require manual review.
 
 ### No Auto-merge
 
-Even when creating PRs, Caretaker never auto-merges. All changes require human approval.
+Even when creating PRs, Groundkeeper never auto-merges. All changes require human approval.
 
 ## Examples
 
 ### Generate a maintenance report
 
 ```bash
-caretaker run
-cat .caretaker/report.md
+groundkeeper run
+cat .groundkeeper/report.md
 ```
 
 ### Check only documentation
 
 ```yaml
-# caretaker.yml
+# groundkeeper.yml
 version: '1.0'
 tasks:
   - id: docs-only
@@ -250,11 +250,11 @@ on:
     - cron: '0 0 * * 0'
 
 jobs:
-  caretaker:
+  groundkeeper:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: efremidze/caretaker@v1
+      - uses: efremidze/groundkeeper@v1
 ```
 
 ## Development
@@ -262,8 +262,8 @@ jobs:
 ### Setup
 
 ```bash
-git clone https://github.com/efremidze/Caretaker.git
-cd Caretaker
+git clone https://github.com/efremidze/Groundkeeper.git
+cd Groundkeeper
 npm install
 ```
 
@@ -299,4 +299,4 @@ Lasha Efremidze
 
 ---
 
-**Note:** Caretaker is designed to be safe and non-intrusive. It won't make changes to your repository without explicit permission.
+**Note:** Groundkeeper is designed to be safe and non-intrusive. It won't make changes to your repository without explicit permission.

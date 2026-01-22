@@ -1,11 +1,11 @@
-# Example: Advanced Caretaker Workflow
+# Example: Advanced Groundkeeper Workflow
 #
-# This example shows how to use Caretaker in a more advanced setup:
+# This example shows how to use Groundkeeper in a more advanced setup:
 # - Run on a schedule and on pull requests
 # - Post reports as PR comments
 # - Upload reports as artifacts
 
-name: Advanced Caretaker
+name: Advanced Groundkeeper
 
 on:
   schedule:
@@ -37,20 +37,20 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Run Caretaker
-        uses: efremidze/caretaker@v1
-        id: caretaker
+      - name: Run Groundkeeper
+        uses: efremidze/groundkeeper@v1
+        id: groundkeeper
         with:
-          config: caretaker.yml
+          config: groundkeeper.yml
           working-directory: .
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Caretaker Report
+      - name: Upload Groundkeeper Report
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: caretaker-report-${{ github.run_number }}
-          path: .caretaker/
+          name: groundkeeper-report-${{ github.run_number }}
+          path: .groundkeeper/
           retention-days: 30
 
       - name: Post Report as PR Comment
@@ -60,7 +60,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
-            const path = '.caretaker/report.md';
+            const path = '.groundkeeper/report.md';
             
             if (!fs.existsSync(path)) {
               console.log('No report found');
@@ -72,21 +72,21 @@ jobs:
               report.substring(0, 60000) + '\n\n... (truncated)' : 
               report;
             
-            const body = `## 🔧 Caretaker Maintenance Report
+            const body = `## 🔧 Groundkeeper Maintenance Report
             
             ${truncated}
             
             <details>
-            <summary>About Caretaker</summary>
+            <summary>About Groundkeeper</summary>
             
-            Caretaker is an automated repository maintenance tool that helps keep your repository healthy.
+            Groundkeeper is an automated repository maintenance tool that helps keep your repository healthy.
             
             - ✅ Read-only by default
             - 📊 Generates detailed reports
             - 🔍 Scans for common issues
             - 💡 Provides actionable suggestions
             
-            [Learn more about Caretaker](https://github.com/efremidze/caretaker)
+            [Learn more about Groundkeeper](https://github.com/efremidze/groundkeeper)
             </details>
             `;
             
@@ -98,7 +98,7 @@ jobs:
             });
             
             const existingComment = comments.data.find(
-              c => c.user.type === 'Bot' && c.body.includes('Caretaker Maintenance Report')
+              c => c.user.type === 'Bot' && c.body.includes('Groundkeeper Maintenance Report')
             );
             
             if (existingComment) {
@@ -122,24 +122,24 @@ jobs:
       - name: Check for Critical Issues
         if: always()
         run: |
-          if [ -f .caretaker/report.json ]; then
+          if [ -f .groundkeeper/report.json ]; then
             # Parse JSON report and check for critical issues
-            CRITICAL_COUNT=$(cat .caretaker/report.json | jq '[.findings[] | select(.severity == "error")] | length')
+            CRITICAL_COUNT=$(cat .groundkeeper/report.json | jq '[.findings[] | select(.severity == "error")] | length')
             echo "Critical issues found: $CRITICAL_COUNT"
             
             if [ "$CRITICAL_COUNT" -gt 0 ]; then
-              echo "::warning::Found $CRITICAL_COUNT critical issues. Please review the Caretaker report."
+              echo "::warning::Found $CRITICAL_COUNT critical issues. Please review the Groundkeeper report."
             fi
           fi
 
       - name: Summary
         if: always()
         run: |
-          echo "### 🔧 Caretaker Summary" >> $GITHUB_STEP_SUMMARY
+          echo "### 🔧 Groundkeeper Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ -f .caretaker/report.md ]; then
-            cat .caretaker/report.md >> $GITHUB_STEP_SUMMARY
+          if [ -f .groundkeeper/report.md ]; then
+            cat .groundkeeper/report.md >> $GITHUB_STEP_SUMMARY
           else
             echo "No report generated" >> $GITHUB_STEP_SUMMARY
           fi

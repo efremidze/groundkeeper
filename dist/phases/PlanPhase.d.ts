@@ -1,11 +1,11 @@
 import { Phase } from './Phase';
-import { CaretakerContext, Plan } from '../types';
+import { GroundkeeperContext, Plan } from '../types';
 /**
  * Plan phase - Creates a plan for actions to take based on analysis
  */
 export declare class PlanPhase extends Phase {
     name: string;
-    protected run(context: CaretakerContext): Promise<Plan>;
+    protected run(context: GroundkeeperContext): Promise<Plan>;
     /**
      * Plan action for a finding
      */

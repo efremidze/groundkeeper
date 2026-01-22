@@ -1,4 +1,4 @@
-# Caretaker Configuration Example
+# Groundkeeper Configuration Example
 # This file defines maintenance tasks for your repository
 
 version: '1.0'
@@ -47,7 +47,7 @@ actions:
 # Output settings
 output:
   # Directory for generated reports
-  directory: .caretaker
+  directory: .groundkeeper
   
   # Output format: json, markdown, or html
   format: markdown

@@ -7,7 +7,7 @@ describe('ConfigLoader', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caretaker-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'groundkeeper-test-'));
   });
 
   afterEach(() => {
@@ -18,7 +18,7 @@ describe('ConfigLoader', () => {
 
   describe('loadConfig', () => {
     it('should load a valid configuration file', () => {
-      const configPath = path.join(tempDir, 'caretaker.yml');
+      const configPath = path.join(tempDir, 'groundkeeper.yml');
       const configContent = `
 version: '1.0'
 repository:
@@ -106,8 +106,8 @@ tasks:
   });
 
   describe('findConfigFile', () => {
-    it('should find caretaker.yml', () => {
-      const configPath = path.join(tempDir, 'caretaker.yml');
+    it('should find groundkeeper.yml', () => {
+      const configPath = path.join(tempDir, 'groundkeeper.yml');
       fs.writeFileSync(configPath, 'version: "1.0"');
 
       const found = ConfigLoader.findConfigFile(tempDir);
@@ -115,8 +115,8 @@ tasks:
       expect(found).toBe(configPath);
     });
 
-    it('should find caretaker.yaml', () => {
-      const configPath = path.join(tempDir, 'caretaker.yaml');
+    it('should find groundkeeper.yaml', () => {
+      const configPath = path.join(tempDir, 'groundkeeper.yaml');
       fs.writeFileSync(configPath, 'version: "1.0"');
 
       const found = ConfigLoader.findConfigFile(tempDir);

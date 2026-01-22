@@ -1,5 +1,5 @@
 import { Phase } from './Phase';
-import { CaretakerContext, Plan, PlannedAction } from '../types';
+import { GroundkeeperContext, Plan, PlannedAction } from '../types';
 
 // Estimated lines per newly created file (for impact assessment)
 const ESTIMATED_LINES_PER_FILE = 10;
@@ -10,7 +10,7 @@ const ESTIMATED_LINES_PER_FILE = 10;
 export class PlanPhase extends Phase {
   name = 'plan';
 
-  protected async run(context: CaretakerContext): Promise<Plan> {
+  protected async run(context: GroundkeeperContext): Promise<Plan> {
     if (!context.results.analyze) {
       throw new Error('Analyze phase must be completed before plan phase');
     }
@@ -47,7 +47,7 @@ export class PlanPhase extends Phase {
   /**
    * Plan action for a finding
    */
-  private planActionForFinding(finding: any, context: CaretakerContext): PlannedAction | null {
+  private planActionForFinding(finding: any, context: GroundkeeperContext): PlannedAction | null {
     // Only plan actions for warnings and errors
     if (finding.severity === 'info') {
       return null;

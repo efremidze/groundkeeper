@@ -1,4 +1,4 @@
-import { CaretakerConfig } from './types';
+import { GroundkeeperConfig } from './types';
 /**
  * Load and parse caretaker configuration
  */
@@ -8,13 +8,13 @@ export declare class ConfigLoader {
      * @param configPath Path to configuration file
      * @returns Parsed configuration
      */
-    static loadConfig(configPath: string): CaretakerConfig;
+    static loadConfig(configPath: string): GroundkeeperConfig;
     /**
      * Validate configuration
      * @param config Configuration to validate
      * @returns Whether configuration is valid
      */
-    static validateConfig(config: CaretakerConfig): boolean;
+    static validateConfig(config: GroundkeeperConfig): boolean;
     /**
      * Merge configuration with defaults
      * @param config Partial configuration

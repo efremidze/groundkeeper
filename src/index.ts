@@ -1,4 +1,4 @@
-export { Caretaker } from './caretaker';
+export { Groundkeeper } from './groundkeeper';
 export { ConfigLoader } from './config';
 export * from './types';
 export * from './phases';

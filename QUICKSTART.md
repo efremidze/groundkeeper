@@ -1,8 +1,8 @@
-# Caretaker - Quick Reference
+# Groundkeeper - Quick Reference
 
-## What is Caretaker?
+## What is Groundkeeper?
 
-Caretaker is an automated repository maintenance tool that helps keep your GitHub repositories healthy by:
+Groundkeeper is an automated repository maintenance tool that helps keep your GitHub repositories healthy by:
 - Scanning your repository for common issues
 - Analyzing files and metadata
 - Generating actionable reports
@@ -12,30 +12,30 @@ Caretaker is an automated repository maintenance tool that helps keep your GitHu
 
 ```bash
 # Install globally
-npm install -g @efremidze/caretaker
+npm install -g @efremidze/groundkeeper
 
 # Initialize configuration
-caretaker init
+groundkeeper init
 
 # Run analysis
-caretaker run
+groundkeeper run
 
 # Check the report
-cat .caretaker/report.md
+cat .groundkeeper/report.md
 ```
 
 ## CLI Commands
 
 | Command | Description |
 |---------|-------------|
-| `caretaker run` | Run all phases and generate reports |
-| `caretaker scan` | Only scan the repository |
-| `caretaker analyze` | Scan and analyze |
-| `caretaker init` | Create a caretaker.yml config file |
+| `groundkeeper run` | Run all phases and generate reports |
+| `groundkeeper scan` | Only scan the repository |
+| `groundkeeper analyze` | Scan and analyze |
+| `groundkeeper init` | Create a groundkeeper.yml config file |
 
 ## Configuration File
 
-Create `caretaker.yml` in your repository root:
+Create `groundkeeper.yml` in your repository root:
 
 ```yaml
 version: '1.0'
@@ -55,13 +55,13 @@ actions:
   createIssues: false
 
 output:
-  directory: .caretaker
+  directory: .groundkeeper
   format: markdown  # or json, html
 ```
 
 ## GitHub Action Usage
 
-Add to `.github/workflows/caretaker.yml`:
+Add to `.github/workflows/groundkeeper.yml`:
 
 ```yaml
 name: Repository Maintenance
@@ -76,9 +76,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: efremidze/caretaker@v1
+      - uses: efremidze/groundkeeper@v1
         with:
-          config: caretaker.yml
+          config: groundkeeper.yml
 ```
 
 ## Task Types
@@ -92,7 +92,7 @@ jobs:
 
 ## Phases
 
-Caretaker runs in 5 phases:
+Groundkeeper runs in 5 phases:
 
 1. **Scan** - Collects repository information
 2. **Analyze** - Identifies issues and generates findings
@@ -102,7 +102,7 @@ Caretaker runs in 5 phases:
 
 ## Output
 
-Reports are saved to `.caretaker/` directory:
+Reports are saved to `.groundkeeper/` directory:
 - `report.md` - Markdown format (default)
 - `report.json` - JSON format (if enabled)
 
@@ -134,12 +134,12 @@ on:
 jobs:
   analyze:
     steps:
-      - uses: efremidze/caretaker@v1
+      - uses: efremidze/groundkeeper@v1
       - uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            const report = fs.readFileSync('.caretaker/report.md', 'utf8');
+            const report = fs.readFileSync('.groundkeeper/report.md', 'utf8');
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
@@ -151,7 +151,7 @@ jobs:
 ### Custom Task Configuration
 
 ```yaml
-# caretaker.yml
+# groundkeeper.yml
 tasks:
   - id: docs-check
     type: check-documentation
@@ -164,7 +164,7 @@ tasks:
       checkEnvFiles: true
 ```
 
-## Extending Caretaker
+## Extending Groundkeeper
 
 ### Adding Custom Analyzers
 
@@ -193,7 +193,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for:
 
 - **Documentation**: See [README.md](README.md)
 - **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Issues**: [GitHub Issues](https://github.com/efremidze/caretaker/issues)
+- **Issues**: [GitHub Issues](https://github.com/efremidze/groundkeeper/issues)
 
 ## License
 

@@ -7,7 +7,7 @@ exports.Phase = void 0;
 class Phase {
     /**
      * Execute the phase
-     * @param context Caretaker context
+     * @param context Groundkeeper context
      * @returns Phase result
      */
     async execute(context) {

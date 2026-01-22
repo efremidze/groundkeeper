@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Phase } from './Phase';
-import { CaretakerContext, ScanResult } from '../types';
+import { GroundkeeperContext, ScanResult } from '../types';
 
 // Regex to extract repository owner and name from git remote URL
 // Matches patterns like: git@github.com:owner/repo.git or https://github.com/owner/repo
@@ -13,7 +13,7 @@ const GIT_REMOTE_URL_PATTERN = /url = .*[:\/]([^\/]+)\/([^\/\n]+?)(?:\.git)?$/m;
 export class ScanPhase extends Phase {
   name = 'scan';
 
-  protected async run(context: CaretakerContext): Promise<ScanResult> {
+  protected async run(context: GroundkeeperContext): Promise<ScanResult> {
     const workingDir = context.workingDirectory;
 
     // Get repository information
@@ -40,7 +40,7 @@ export class ScanPhase extends Phase {
   /**
    * Get repository information
    */
-  private async getRepositoryInfo(workingDir: string, context: CaretakerContext): Promise<ScanResult['repository']> {
+  private async getRepositoryInfo(workingDir: string, context: GroundkeeperContext): Promise<ScanResult['repository']> {
     // Try to get info from git
     let owner = 'unknown';
     let name = 'unknown';
@@ -84,7 +84,7 @@ export class ScanPhase extends Phase {
    */
   private async scanFiles(workingDir: string): Promise<string[]> {
     const files: string[] = [];
-    const ignoreDirs = new Set(['.git', 'node_modules', 'dist', '.caretaker']);
+    const ignoreDirs = new Set(['.git', 'node_modules', 'dist', '.groundkeeper']);
 
     const scanDirectory = (dir: string) => {
       const entries = fs.readdirSync(dir, { withFileTypes: true });

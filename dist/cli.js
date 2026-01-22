@@ -37,21 +37,21 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const commander_1 = require("commander");
 const path = __importStar(require("path"));
 const fs = __importStar(require("fs"));
-const caretaker_1 = require("./caretaker");
+const groundkeeper_1 = require("./groundkeeper");
 const program = new commander_1.Command();
 program
-    .name('caretaker')
+    .name('groundkeeper')
     .description('GitHub Actions repository maintenance tool')
     .version('1.0.0');
 program
     .command('run')
-    .description('Run Caretaker with all phases')
-    .option('-c, --config <path>', 'Path to configuration file', 'caretaker.yml')
+    .description('Run Groundkeeper with all phases')
+    .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
     .option('-d, --directory <path>', 'Working directory', process.cwd())
     .action(async (options) => {
     try {
-        const caretaker = new caretaker_1.Caretaker(options.directory, options.config);
-        await caretaker.run();
+        const groundkeeper = new groundkeeper_1.Groundkeeper(options.directory, options.config);
+        await groundkeeper.run();
         process.exit(0);
     }
     catch (error) {
@@ -62,12 +62,12 @@ program
 program
     .command('scan')
     .description('Run only the scan phase')
-    .option('-c, --config <path>', 'Path to configuration file', 'caretaker.yml')
+    .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
     .option('-d, --directory <path>', 'Working directory', process.cwd())
     .action(async (options) => {
     try {
-        const caretaker = new caretaker_1.Caretaker(options.directory, options.config);
-        await caretaker.runPhases(['scan']);
+        const groundkeeper = new groundkeeper_1.Groundkeeper(options.directory, options.config);
+        await groundkeeper.runPhases(['scan']);
         process.exit(0);
     }
     catch (error) {
@@ -78,12 +78,12 @@ program
 program
     .command('analyze')
     .description('Run scan and analyze phases')
-    .option('-c, --config <path>', 'Path to configuration file', 'caretaker.yml')
+    .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
     .option('-d, --directory <path>', 'Working directory', process.cwd())
     .action(async (options) => {
     try {
-        const caretaker = new caretaker_1.Caretaker(options.directory, options.config);
-        await caretaker.runPhases(['scan', 'analyze']);
+        const groundkeeper = new groundkeeper_1.Groundkeeper(options.directory, options.config);
+        await groundkeeper.runPhases(['scan', 'analyze']);
         process.exit(0);
     }
     catch (error) {
@@ -93,12 +93,12 @@ program
 });
 program
     .command('init')
-    .description('Initialize a new caretaker.yml configuration file')
+    .description('Initialize a new groundkeeper.yml configuration file')
     .option('-d, --directory <path>', 'Directory to create config in', process.cwd())
     .action((options) => {
-    const configPath = path.join(options.directory, 'caretaker.yml');
+    const configPath = path.join(options.directory, 'groundkeeper.yml');
     if (fs.existsSync(configPath)) {
-        console.error('Error: caretaker.yml already exists');
+        console.error('Error: groundkeeper.yml already exists');
         process.exit(1);
     }
     const defaultConfig = `version: '1.0'
@@ -127,12 +127,12 @@ actions:
 
 # Output settings
 output:
-  directory: .caretaker
+  directory: .groundkeeper
   format: markdown
 `;
     fs.writeFileSync(configPath, defaultConfig, 'utf8');
     console.log(`✅ Created ${configPath}`);
-    console.log('\nEdit this file to configure Caretaker for your repository.');
+    console.log('\nEdit this file to configure Groundkeeper for your repository.');
     process.exit(0);
 });
 program.parse();

@@ -1,11 +1,11 @@
 import { Phase } from './Phase';
-import { CaretakerContext } from '../types';
+import { GroundkeeperContext } from '../types';
 /**
  * Act phase - Executes approved actions (only if allowed)
  */
 export declare class ActPhase extends Phase {
     name: string;
-    protected run(context: CaretakerContext): Promise<any>;
+    protected run(context: GroundkeeperContext): Promise<any>;
     /**
      * Check if acting is allowed based on configuration
      */

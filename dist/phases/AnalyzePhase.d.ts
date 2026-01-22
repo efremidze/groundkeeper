@@ -1,11 +1,11 @@
 import { Phase } from './Phase';
-import { CaretakerContext, AnalysisResult } from '../types';
+import { GroundkeeperContext, AnalysisResult } from '../types';
 /**
  * Analyze phase - Analyzes scanned data and generates findings
  */
 export declare class AnalyzePhase extends Phase {
     name: string;
-    protected run(context: CaretakerContext): Promise<AnalysisResult>;
+    protected run(context: GroundkeeperContext): Promise<AnalysisResult>;
     /**
      * Analyze a specific task
      */

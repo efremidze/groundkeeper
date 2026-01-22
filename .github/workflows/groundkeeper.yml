@@ -1,4 +1,4 @@
-name: Caretaker
+name: Groundkeeper
 
 on:
   schedule:
@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'caretaker.yml'
-      - '.github/workflows/caretaker.yml'
+      - 'groundkeeper.yml'
+      - '.github/workflows/groundkeeper.yml'
 
 jobs:
   maintenance:
@@ -22,10 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Caretaker
+      - name: Run Groundkeeper
         uses: ./
         with:
-          config: caretaker.yml
+          config: groundkeeper.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Comment Report on PR
@@ -34,7 +34,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const reportPath = '.caretaker/report.md';
+            const reportPath = '.groundkeeper/report.md';
             
             if (fs.existsSync(reportPath)) {
               const report = fs.readFileSync(reportPath, 'utf8');
@@ -43,6 +43,6 @@ jobs:
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                body: `## Caretaker Report\n\n${report}`
+                body: `## Groundkeeper Report\n\n${report}`
               });
             }

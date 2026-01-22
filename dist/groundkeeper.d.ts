@@ -1,12 +1,12 @@
-import { CaretakerContext, PhaseResult } from './types';
+import { GroundkeeperContext, PhaseResult } from './types';
 /**
- * Main Caretaker runner
+ * Main Groundkeeper runner
  */
-export declare class Caretaker {
+export declare class Groundkeeper {
     private context;
     constructor(workingDirectory: string, configPath?: string);
     /**
-     * Run Caretaker with all phases
+     * Run Groundkeeper with all phases
      */
     run(): Promise<PhaseResult[]>;
     /**
@@ -16,6 +16,6 @@ export declare class Caretaker {
     /**
      * Get the context
      */
-    getContext(): CaretakerContext;
+    getContext(): GroundkeeperContext;
 }
-//# sourceMappingURL=caretaker.d.ts.map
+//# sourceMappingURL=groundkeeper.d.ts.map

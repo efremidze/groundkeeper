@@ -1,10 +1,10 @@
 {
-  "name": "@efremidze/caretaker",
+  "name": "@efremidze/groundkeeper",
   "version": "1.0.0",
   "description": "GitHub Actions repository maintenance tool",
   "main": "dist/index.js",
   "bin": {
-    "caretaker": "dist/cli.js"
+    "groundkeeper": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc",

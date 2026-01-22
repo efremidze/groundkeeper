@@ -1,12 +1,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { CaretakerConfig } from './types';
+import { GroundkeeperConfig } from './types';
 
 /**
  * Default configuration
  */
-const DEFAULT_CONFIG: CaretakerConfig = {
+const DEFAULT_CONFIG: GroundkeeperConfig = {
   version: '1.0',
   repository: {
     defaultBranch: 'main',
@@ -32,7 +32,7 @@ export class ConfigLoader {
    * @param configPath Path to configuration file
    * @returns Parsed configuration
    */
-  static loadConfig(configPath: string): CaretakerConfig {
+  static loadConfig(configPath: string): GroundkeeperConfig {
     try {
       const absolutePath = path.resolve(configPath);
       
@@ -44,7 +44,7 @@ export class ConfigLoader {
 
       const fileContent = fs.readFileSync(absolutePath, 'utf8');
       // yaml.load() is safe by default in v4+
-      const parsedConfig = yaml.load(fileContent) as Partial<CaretakerConfig>;
+      const parsedConfig = yaml.load(fileContent) as Partial<GroundkeeperConfig>;
 
       // Merge with defaults
       return this.mergeWithDefaults(parsedConfig);
@@ -59,7 +59,7 @@ export class ConfigLoader {
    * @param config Configuration to validate
    * @returns Whether configuration is valid
    */
-  static validateConfig(config: CaretakerConfig): boolean {
+  static validateConfig(config: GroundkeeperConfig): boolean {
     if (!config.version) {
       throw new Error('Configuration must have a version');
     }
@@ -97,7 +97,7 @@ export class ConfigLoader {
    * @param config Partial configuration
    * @returns Complete configuration
    */
-  private static mergeWithDefaults(config: Partial<CaretakerConfig>): CaretakerConfig {
+  private static mergeWithDefaults(config: Partial<GroundkeeperConfig>): GroundkeeperConfig {
     return {
       version: config.version || DEFAULT_CONFIG.version,
       repository: {
@@ -122,7 +122,7 @@ export class ConfigLoader {
    * @returns Path to configuration file or null
    */
   static findConfigFile(directory: string): string | null {
-    const possibleNames = ['caretaker.yml', 'caretaker.yaml', '.caretaker.yml', '.caretaker.yaml'];
+    const possibleNames = ['groundkeeper.yml', 'groundkeeper.yaml', '.groundkeeper.yml', '.groundkeeper.yaml'];
     
     for (const name of possibleNames) {
       const filePath = path.join(directory, name);

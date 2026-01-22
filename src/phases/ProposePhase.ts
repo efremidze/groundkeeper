@@ -1,5 +1,5 @@
 import { Phase } from './Phase';
-import { CaretakerContext, Proposal, Change } from '../types';
+import { GroundkeeperContext, Proposal, Change } from '../types';
 
 /**
  * Propose phase - Creates concrete proposals for changes
@@ -7,7 +7,7 @@ import { CaretakerContext, Proposal, Change } from '../types';
 export class ProposePhase extends Phase {
   name = 'propose';
 
-  protected async run(context: CaretakerContext): Promise<Proposal> {
+  protected async run(context: GroundkeeperContext): Promise<Proposal> {
     if (!context.results.plan) {
       throw new Error('Plan phase must be completed before propose phase');
     }
@@ -85,10 +85,10 @@ export class ProposePhase extends Phase {
   /**
    * Generate proposal description
    */
-  private generateProposalDescription(changes: Change[], context: CaretakerContext): string {
+  private generateProposalDescription(changes: Change[], context: GroundkeeperContext): string {
     const lines: string[] = [];
 
-    lines.push('# Caretaker Maintenance Report');
+    lines.push('# Groundkeeper Maintenance Report');
     lines.push('');
     lines.push('This proposal contains automated repository maintenance changes.');
     lines.push('');
@@ -119,7 +119,7 @@ export class ProposePhase extends Phase {
       lines.push('## Review Required');
       lines.push('');
       lines.push('Please review these changes carefully before merging.');
-      lines.push('Caretaker does not auto-merge changes.');
+      lines.push('Groundkeeper does not auto-merge changes.');
     }
 
     lines.push('');
@@ -132,7 +132,7 @@ export class ProposePhase extends Phase {
   /**
    * Check if changes require approval
    */
-  private requiresApproval(changes: Change[], context: CaretakerContext): boolean {
+  private requiresApproval(changes: Change[], context: GroundkeeperContext): boolean {
     // All changes require approval by default (read-only mode)
     return true;
   }

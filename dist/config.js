@@ -146,7 +146,7 @@ class ConfigLoader {
      * @returns Path to configuration file or null
      */
     static findConfigFile(directory) {
-        const possibleNames = ['caretaker.yml', 'caretaker.yaml', '.caretaker.yml', '.caretaker.yaml'];
+        const possibleNames = ['groundkeeper.yml', 'groundkeeper.yaml', '.groundkeeper.yml', '.groundkeeper.yaml'];
         for (const name of possibleNames) {
             const filePath = path.join(directory, name);
             if (fs.existsSync(filePath)) {

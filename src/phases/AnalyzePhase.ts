@@ -1,5 +1,5 @@
 import { Phase } from './Phase';
-import { CaretakerContext, AnalysisResult, Finding } from '../types';
+import { GroundkeeperContext, AnalysisResult, Finding } from '../types';
 
 /**
  * Analyze phase - Analyzes scanned data and generates findings
@@ -7,7 +7,7 @@ import { CaretakerContext, AnalysisResult, Finding } from '../types';
 export class AnalyzePhase extends Phase {
   name = 'analyze';
 
-  protected async run(context: CaretakerContext): Promise<AnalysisResult> {
+  protected async run(context: GroundkeeperContext): Promise<AnalysisResult> {
     if (!context.results.scan) {
       throw new Error('Scan phase must be completed before analyze phase');
     }
@@ -53,7 +53,7 @@ export class AnalyzePhase extends Phase {
   /**
    * Analyze a specific task
    */
-  private async analyzeTask(task: any, context: CaretakerContext): Promise<Finding[]> {
+  private async analyzeTask(task: any, context: GroundkeeperContext): Promise<Finding[]> {
     const findings: Finding[] = [];
 
     switch (task.type) {
@@ -79,7 +79,7 @@ export class AnalyzePhase extends Phase {
   /**
    * Analyze documentation
    */
-  private analyzeDocumentation(context: CaretakerContext): Finding[] {
+  private analyzeDocumentation(context: GroundkeeperContext): Finding[] {
     const findings: Finding[] = [];
     const metadata = context.results.scan?.metadata;
 
@@ -109,7 +109,7 @@ export class AnalyzePhase extends Phase {
   /**
    * Analyze GitHub setup
    */
-  private analyzeGitHubSetup(context: CaretakerContext): Finding[] {
+  private analyzeGitHubSetup(context: GroundkeeperContext): Finding[] {
     const findings: Finding[] = [];
     const metadata = context.results.scan?.metadata;
 
@@ -139,7 +139,7 @@ export class AnalyzePhase extends Phase {
   /**
    * Analyze dependencies
    */
-  private analyzeDependencies(context: CaretakerContext): Finding[] {
+  private analyzeDependencies(context: GroundkeeperContext): Finding[] {
     const findings: Finding[] = [];
     const metadata = context.results.scan?.metadata;
 
@@ -161,7 +161,7 @@ export class AnalyzePhase extends Phase {
   /**
    * Analyze security
    */
-  private analyzeSecurity(context: CaretakerContext): Finding[] {
+  private analyzeSecurity(context: GroundkeeperContext): Finding[] {
     const findings: Finding[] = [];
     const files = context.results.scan?.files || [];
 

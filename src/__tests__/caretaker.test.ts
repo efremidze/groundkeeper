@@ -1,13 +1,13 @@
-import { Caretaker } from '../caretaker';
+import { Groundkeeper } from '../groundkeeper';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 
-describe('Caretaker', () => {
+describe('Groundkeeper', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caretaker-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'groundkeeper-test-'));
     
     // Create a basic config file
     const configContent = `
@@ -15,10 +15,10 @@ version: '1.0'
 actions:
   generateReports: true
 output:
-  directory: .caretaker
+  directory: .groundkeeper
   format: markdown
 `;
-    fs.writeFileSync(path.join(tempDir, 'caretaker.yml'), configContent);
+    fs.writeFileSync(path.join(tempDir, 'groundkeeper.yml'), configContent);
     
     // Create a basic repository structure
     fs.writeFileSync(path.join(tempDir, 'README.md'), '# Test Project');
@@ -33,8 +33,8 @@ output:
 
   describe('run', () => {
     it('should execute all phases successfully', async () => {
-      const caretaker = new Caretaker(tempDir);
-      const results = await caretaker.run();
+      const groundkeeper = new Groundkeeper(tempDir);
+      const results = await groundkeeper.run();
 
       expect(results).toHaveLength(5); // scan, analyze, plan, propose, act
       expect(results[0].phase).toBe('scan');
@@ -50,22 +50,22 @@ output:
     });
 
     it('should generate a report file', async () => {
-      const caretaker = new Caretaker(tempDir);
-      await caretaker.run();
+      const groundkeeper = new Groundkeeper(tempDir);
+      await groundkeeper.run();
 
-      const reportPath = path.join(tempDir, '.caretaker', 'report.md');
+      const reportPath = path.join(tempDir, '.groundkeeper', 'report.md');
       expect(fs.existsSync(reportPath)).toBe(true);
 
       const reportContent = fs.readFileSync(reportPath, 'utf8');
-      expect(reportContent).toContain('# Caretaker Report');
+      expect(reportContent).toContain('# Groundkeeper Report');
       expect(reportContent).toContain('Generated:');
     });
 
     it('should collect repository information', async () => {
-      const caretaker = new Caretaker(tempDir);
-      await caretaker.run();
+      const groundkeeper = new Groundkeeper(tempDir);
+      await groundkeeper.run();
 
-      const context = caretaker.getContext();
+      const context = groundkeeper.getContext();
       expect(context.results.scan).toBeDefined();
       expect(context.results.scan?.repository).toBeDefined();
       expect(context.results.scan?.files).toContain('README.md');
@@ -75,8 +75,8 @@ output:
 
   describe('runPhases', () => {
     it('should execute only specified phases', async () => {
-      const caretaker = new Caretaker(tempDir);
-      const results = await caretaker.runPhases(['scan', 'analyze']);
+      const groundkeeper = new Groundkeeper(tempDir);
+      const results = await groundkeeper.runPhases(['scan', 'analyze']);
 
       expect(results).toHaveLength(2);
       expect(results[0].phase).toBe('scan');
@@ -86,8 +86,8 @@ output:
 
   describe('context', () => {
     it('should initialize context correctly', () => {
-      const caretaker = new Caretaker(tempDir);
-      const context = caretaker.getContext();
+      const groundkeeper = new Groundkeeper(tempDir);
+      const context = groundkeeper.getContext();
 
       expect(context.config).toBeDefined();
       expect(context.workingDirectory).toBe(tempDir);

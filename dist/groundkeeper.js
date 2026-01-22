@@ -33,17 +33,17 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Caretaker = void 0;
+exports.Groundkeeper = void 0;
 const path = __importStar(require("path"));
 const config_1 = require("./config");
 const phases_1 = require("./phases");
 /**
- * Main Caretaker runner
+ * Main Groundkeeper runner
  */
-class Caretaker {
+class Groundkeeper {
     constructor(workingDirectory, configPath) {
         // Load configuration
-        const configFile = configPath || config_1.ConfigLoader.findConfigFile(workingDirectory) || 'caretaker.yml';
+        const configFile = configPath || config_1.ConfigLoader.findConfigFile(workingDirectory) || 'groundkeeper.yml';
         const config = config_1.ConfigLoader.loadConfig(path.resolve(workingDirectory, configFile));
         // Validate configuration
         config_1.ConfigLoader.validateConfig(config);
@@ -57,10 +57,10 @@ class Caretaker {
         };
     }
     /**
-     * Run Caretaker with all phases
+     * Run Groundkeeper with all phases
      */
     async run() {
-        console.log('🔧 Starting Caretaker...\n');
+        console.log('🔧 Starting Groundkeeper...\n');
         const results = [];
         // Execute phases in order
         const phases = [
@@ -80,14 +80,14 @@ class Caretaker {
             }
             console.log(''); // Add spacing between phases
         }
-        console.log('✅ Caretaker completed\n');
+        console.log('✅ Groundkeeper completed\n');
         return results;
     }
     /**
      * Run specific phases
      */
     async runPhases(phaseNames) {
-        console.log(`🔧 Starting Caretaker (phases: ${phaseNames.join(', ')})...\n`);
+        console.log(`🔧 Starting Groundkeeper (phases: ${phaseNames.join(', ')})...\n`);
         const results = [];
         const allPhases = {
             scan: new phases_1.ScanPhase(),
@@ -110,7 +110,7 @@ class Caretaker {
             }
             console.log('');
         }
-        console.log('✅ Caretaker completed\n');
+        console.log('✅ Groundkeeper completed\n');
         return results;
     }
     /**
@@ -120,5 +120,5 @@ class Caretaker {
         return this.context;
     }
 }
-exports.Caretaker = Caretaker;
-//# sourceMappingURL=caretaker.js.map
+exports.Groundkeeper = Groundkeeper;
+//# sourceMappingURL=groundkeeper.js.map

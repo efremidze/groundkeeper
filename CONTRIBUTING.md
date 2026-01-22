@@ -1,14 +1,14 @@
-# Contributing to Caretaker
+# Contributing to Groundkeeper
 
-Thank you for your interest in contributing to Caretaker! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to Groundkeeper! This document provides guidelines and instructions for contributing.
 
 ## Development Setup
 
 1. **Fork and clone the repository**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/caretaker.git
-cd caretaker
+git clone https://github.com/YOUR_USERNAME/groundkeeper.git
+cd groundkeeper
 ```
 
 2. **Install dependencies**
@@ -32,7 +32,7 @@ npm test
 ## Project Structure
 
 ```
-caretaker/
+groundkeeper/
 ├── src/
 │   ├── __tests__/          # Test files
 │   ├── phases/             # Phase implementations
@@ -42,7 +42,7 @@ caretaker/
 │   │   ├── PlanPhase.ts    # Plan phase
 │   │   ├── ProposePhase.ts # Propose phase
 │   │   └── ActPhase.ts     # Act phase
-│   ├── caretaker.ts        # Main Caretaker class
+│   ├── groundkeeper.ts        # Main Groundkeeper class
 │   ├── cli.ts              # CLI entry point
 │   ├── config.ts           # Configuration loader
 │   ├── types.ts            # TypeScript types
@@ -139,19 +139,19 @@ To add a new phase:
 2. Extend the `Phase` base class
 3. Implement the `run` method
 4. Export from `src/phases/index.ts`
-5. Add to the phase list in `src/caretaker.ts`
+5. Add to the phase list in `src/groundkeeper.ts`
 6. Add tests in `src/__tests__/`
 
 Example:
 
 ```typescript
 import { Phase } from './Phase';
-import { CaretakerContext } from '../types';
+import { GroundkeeperContext } from '../types';
 
 export class MyPhase extends Phase {
   name = 'my-phase';
 
-  protected async run(context: CaretakerContext): Promise<any> {
+  protected async run(context: GroundkeeperContext): Promise<any> {
     // Your phase logic here
     return { result: 'data' };
   }
@@ -190,7 +190,7 @@ git push origin main --tags
 
 When reporting issues, please include:
 
-- Caretaker version
+- Groundkeeper version
 - Node.js version
 - Operating system
 - Steps to reproduce

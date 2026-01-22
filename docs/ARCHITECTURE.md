@@ -1,23 +1,23 @@
-# Caretaker Architecture
+# Groundkeeper Architecture
 
-This document describes the architecture and design principles of Caretaker.
+This document describes the architecture and design principles of Groundkeeper.
 
 ## Overview
 
-Caretaker is designed around a phase-based execution model that ensures predictable, safe, and reviewable repository maintenance.
+Groundkeeper is designed around a phase-based execution model that ensures predictable, safe, and reviewable repository maintenance.
 
 ## Core Principles
 
 ### 1. YAML is the Contract
 
-All behavior is explicitly defined in `caretaker.yml`. This makes the tool's actions:
+All behavior is explicitly defined in `groundkeeper.yml`. This makes the tool's actions:
 - **Version-controlled**: Changes to maintenance rules are tracked in git
 - **Reviewable**: Team members can review and approve rule changes
 - **Explicit**: No hidden behavior or magic
 
 ### 2. Read-only by Default
 
-Caretaker never modifies repositories unless explicitly configured to do so:
+Groundkeeper never modifies repositories unless explicitly configured to do so:
 - Default mode only generates reports
 - Actions require opt-in via configuration
 - No surprise commits or changes
@@ -25,7 +25,7 @@ Caretaker never modifies repositories unless explicitly configured to do so:
 ### 3. Deterministic Output
 
 Given the same repository state and configuration:
-- Caretaker produces identical results
+- Groundkeeper produces identical results
 - Findings are consistent
 - Reports are reproducible
 
@@ -38,14 +38,14 @@ Even when configured to make changes:
 
 ### 5. No Auto-merge
 
-Caretaker never auto-merges PRs:
+Groundkeeper never auto-merges PRs:
 - All changes require human approval
 - Maintains safety and control
 - Encourages review and learning
 
 ## Phase-Based Execution
 
-Caretaker runs in five strict phases:
+Groundkeeper runs in five strict phases:
 
 ```
 scan → analyze → plan → propose → act
@@ -154,7 +154,7 @@ scan → analyze → plan → propose → act
 
 ## Component Architecture
 
-### Caretaker Class
+### Groundkeeper Class
 
 Main orchestrator that:
 - Loads configuration
@@ -214,7 +214,7 @@ Shared state passed through phases:
 ```
 Configuration (YAML)
     ↓
-Caretaker Context
+Groundkeeper Context
     ↓
 [Scan Phase] → ScanResult
     ↓

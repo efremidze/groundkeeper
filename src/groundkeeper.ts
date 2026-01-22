@@ -1,17 +1,17 @@
 import * as path from 'path';
-import { CaretakerContext, PhaseResult } from './types';
+import { GroundkeeperContext, PhaseResult } from './types';
 import { ConfigLoader } from './config';
 import { ScanPhase, AnalyzePhase, PlanPhase, ProposePhase, ActPhase } from './phases';
 
 /**
- * Main Caretaker runner
+ * Main Groundkeeper runner
  */
-export class Caretaker {
-  private context: CaretakerContext;
+export class Groundkeeper {
+  private context: GroundkeeperContext;
 
   constructor(workingDirectory: string, configPath?: string) {
     // Load configuration
-    const configFile = configPath || ConfigLoader.findConfigFile(workingDirectory) || 'caretaker.yml';
+    const configFile = configPath || ConfigLoader.findConfigFile(workingDirectory) || 'groundkeeper.yml';
     const config = ConfigLoader.loadConfig(path.resolve(workingDirectory, configFile));
 
     // Validate configuration
@@ -28,10 +28,10 @@ export class Caretaker {
   }
 
   /**
-   * Run Caretaker with all phases
+   * Run Groundkeeper with all phases
    */
   async run(): Promise<PhaseResult[]> {
-    console.log('🔧 Starting Caretaker...\n');
+    console.log('🔧 Starting Groundkeeper...\n');
 
     const results: PhaseResult[] = [];
 
@@ -57,7 +57,7 @@ export class Caretaker {
       console.log(''); // Add spacing between phases
     }
 
-    console.log('✅ Caretaker completed\n');
+    console.log('✅ Groundkeeper completed\n');
 
     return results;
   }
@@ -66,7 +66,7 @@ export class Caretaker {
    * Run specific phases
    */
   async runPhases(phaseNames: string[]): Promise<PhaseResult[]> {
-    console.log(`🔧 Starting Caretaker (phases: ${phaseNames.join(', ')})...\n`);
+    console.log(`🔧 Starting Groundkeeper (phases: ${phaseNames.join(', ')})...\n`);
 
     const results: PhaseResult[] = [];
     const allPhases = {
@@ -96,7 +96,7 @@ export class Caretaker {
       console.log('');
     }
 
-    console.log('✅ Caretaker completed\n');
+    console.log('✅ Groundkeeper completed\n');
 
     return results;
   }
@@ -104,7 +104,7 @@ export class Caretaker {
   /**
    * Get the context
    */
-  getContext(): CaretakerContext {
+  getContext(): GroundkeeperContext {
     return this.context;
   }
 }
