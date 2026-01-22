@@ -67,6 +67,11 @@ program
   .action((options) => {
     const configPath = path.join(options.directory, 'groundkeeper.yml');
     
+    // Create directory if it doesn't exist
+    if (!fs.existsSync(options.directory)) {
+      fs.mkdirSync(options.directory, { recursive: true });
+    }
+    
     if (fs.existsSync(configPath)) {
       console.error('Error: groundkeeper.yml already exists');
       process.exit(1);
