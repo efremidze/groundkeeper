@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: groundkeeper@v1
+      - uses: efremidze/groundkeeper@v1
         with:
           config: groundkeeper.yml
 ```
@@ -134,7 +134,7 @@ on:
 jobs:
   analyze:
     steps:
-      - uses: groundkeeper@v1
+      - uses: efremidze/groundkeeper@v1
       - uses: actions/github-script@v7
         with:
           script: |
