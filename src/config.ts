@@ -18,13 +18,13 @@ const DEFAULT_CONFIG: GroundkeeperConfig = {
     generateReports: true,
   },
   output: {
-    directory: '.caretaker',
+    directory: '.groundkeeper',
     format: 'markdown',
   },
 };
 
 /**
- * Load and parse caretaker configuration
+ * Load and parse groundkeeper configuration
  */
 export class ConfigLoader {
   /**

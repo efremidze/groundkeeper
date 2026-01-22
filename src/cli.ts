@@ -7,58 +7,47 @@ import { Groundkeeper } from './groundkeeper';
 
 const program = new Command();
 
+const withCommonOptions = (command: Command) => command
+  .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
+  .option('-d, --directory <path>', 'Working directory', process.cwd());
+
+const runCommand = (phaseNames?: string[]) => async (options: { directory: string; config: string }) => {
+  try {
+    const groundkeeper = new Groundkeeper(options.directory, options.config);
+    if (phaseNames) {
+      await groundkeeper.runPhases(phaseNames);
+    } else {
+      await groundkeeper.run();
+    }
+    process.exit(0);
+  } catch (error) {
+    console.error('Error:', error);
+    process.exit(1);
+  }
+};
+
 program
   .name('groundkeeper')
   .description('GitHub Actions repository maintenance tool')
   .version('1.0.0');
 
-program
-  .command('run')
-  .description('Run Groundkeeper with all phases')
-  .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
-  .option('-d, --directory <path>', 'Working directory', process.cwd())
-  .action(async (options) => {
-    try {
-      const groundkeeper = new Groundkeeper(options.directory, options.config);
-      await groundkeeper.run();
-      process.exit(0);
-    } catch (error) {
-      console.error('Error:', error);
-      process.exit(1);
-    }
-  });
+withCommonOptions(
+  program
+    .command('run')
+    .description('Run Groundkeeper with all phases')
+).action(runCommand());
 
-program
-  .command('scan')
-  .description('Run only the scan phase')
-  .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
-  .option('-d, --directory <path>', 'Working directory', process.cwd())
-  .action(async (options) => {
-    try {
-      const groundkeeper = new Groundkeeper(options.directory, options.config);
-      await groundkeeper.runPhases(['scan']);
-      process.exit(0);
-    } catch (error) {
-      console.error('Error:', error);
-      process.exit(1);
-    }
-  });
+withCommonOptions(
+  program
+    .command('scan')
+    .description('Run only the scan phase')
+).action(runCommand(['scan']));
 
-program
-  .command('analyze')
-  .description('Run scan and analyze phases')
-  .option('-c, --config <path>', 'Path to configuration file', 'groundkeeper.yml')
-  .option('-d, --directory <path>', 'Working directory', process.cwd())
-  .action(async (options) => {
-    try {
-      const groundkeeper = new Groundkeeper(options.directory, options.config);
-      await groundkeeper.runPhases(['scan', 'analyze']);
-      process.exit(0);
-    } catch (error) {
-      console.error('Error:', error);
-      process.exit(1);
-    }
-  });
+withCommonOptions(
+  program
+    .command('analyze')
+    .description('Run scan and analyze phases')
+).action(runCommand(['scan', 'analyze']));
 
 program
   .command('init')

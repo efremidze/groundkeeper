@@ -1,7 +1,7 @@
 import * as path from 'path';
 import { GroundkeeperContext, PhaseResult } from './types';
 import { ConfigLoader } from './config';
-import { ScanPhase, AnalyzePhase, PlanPhase, ProposePhase, ActPhase } from './phases';
+import { ScanPhase, AnalyzePhase, PlanPhase, ProposePhase, ActPhase, Phase } from './phases';
 
 /**
  * Main Groundkeeper runner
@@ -33,16 +33,55 @@ export class Groundkeeper {
   async run(): Promise<PhaseResult[]> {
     console.log('🔧 Starting Groundkeeper...\n');
 
-    const results: PhaseResult[] = [];
+    return this.executePhases(this.createPhases());
+  }
 
-    // Execute phases in order
-    const phases = [
+  /**
+   * Run specific phases
+   */
+  async runPhases(phaseNames: string[]): Promise<PhaseResult[]> {
+    console.log(`🔧 Starting Groundkeeper (phases: ${phaseNames.join(', ')})...\n`);
+
+    const phaseMap = this.createPhaseMap();
+    const phases: Phase[] = [];
+
+    for (const phaseName of phaseNames) {
+      const phase = phaseMap.get(phaseName);
+      
+      if (!phase) {
+        console.error(`Unknown phase: ${phaseName}`);
+        continue;
+      }
+
+      phases.push(phase);
+    }
+
+    return this.executePhases(phases);
+  }
+
+  /**
+   * Get the context
+   */
+  getContext(): GroundkeeperContext {
+    return this.context;
+  }
+
+  private createPhases(): Phase[] {
+    return [
       new ScanPhase(),
       new AnalyzePhase(),
       new PlanPhase(),
       new ProposePhase(),
       new ActPhase(),
     ];
+  }
+
+  private createPhaseMap(): Map<string, Phase> {
+    return new Map(this.createPhases().map(phase => [phase.name, phase]));
+  }
+
+  private async executePhases(phases: Phase[]): Promise<PhaseResult[]> {
+    const results: PhaseResult[] = [];
 
     for (const phase of phases) {
       const result = await phase.execute(this.context);
@@ -60,51 +99,5 @@ export class Groundkeeper {
     console.log('✅ Groundkeeper completed\n');
 
     return results;
-  }
-
-  /**
-   * Run specific phases
-   */
-  async runPhases(phaseNames: string[]): Promise<PhaseResult[]> {
-    console.log(`🔧 Starting Groundkeeper (phases: ${phaseNames.join(', ')})...\n`);
-
-    const results: PhaseResult[] = [];
-    const allPhases = {
-      scan: new ScanPhase(),
-      analyze: new AnalyzePhase(),
-      plan: new PlanPhase(),
-      propose: new ProposePhase(),
-      act: new ActPhase(),
-    };
-
-    for (const phaseName of phaseNames) {
-      const phase = allPhases[phaseName as keyof typeof allPhases];
-      
-      if (!phase) {
-        console.error(`Unknown phase: ${phaseName}`);
-        continue;
-      }
-
-      const result = await phase.execute(this.context);
-      results.push(result);
-
-      if (!result.success) {
-        console.error(`\n❌ Phase '${phase.name}' failed. Stopping execution.\n`);
-        break;
-      }
-
-      console.log('');
-    }
-
-    console.log('✅ Groundkeeper completed\n');
-
-    return results;
-  }
-
-  /**
-   * Get the context
-   */
-  getContext(): GroundkeeperContext {
-    return this.context;
   }
 }
