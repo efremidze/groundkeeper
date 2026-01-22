@@ -48,14 +48,11 @@ describe('CLI', () => {
       execSync(`node ${cliPath} init -d ${tempDir}`);
 
       // Try to create it again
-      try {
+      expect(() => {
         execSync(`node ${cliPath} init -d ${tempDir}`, {
           encoding: 'utf8',
         });
-        fail('Should have thrown an error');
-      } catch (error: any) {
-        expect(error.message).toContain('already exists');
-      }
+      }).toThrow(/already exists/);
     });
   });
 
