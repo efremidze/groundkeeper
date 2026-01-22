@@ -1,0 +1,31 @@
+name: Repo Agent (Node)
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install agent
+        run: npm install -g repo-agent
+
+      - name: Run agent
+        run: repo-agent run --config .github/agent.yml
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
