@@ -40,7 +40,7 @@ runs:
           npm install --production
           npm run build
         else
-          npm install -g @efremidze/groundkeeper
+          npm install -g groundkeeper
         fi
 
     - name: Run Groundkeeper

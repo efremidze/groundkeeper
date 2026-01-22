@@ -16,7 +16,7 @@ An open-source GitHub Actions repository maintenance tool that helps keep your r
 ### As a CLI tool
 
 ```bash
-npm install -g @efremidze/groundkeeper
+npm install -g groundkeeper
 ```
 
 ### As a GitHub Action

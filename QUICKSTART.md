@@ -12,7 +12,7 @@ Groundkeeper is an automated repository maintenance tool that helps keep your Gi
 
 ```bash
 # Install globally
-npm install -g @efremidze/groundkeeper
+npm install -g groundkeeper
 
 # Initialize configuration
 groundkeeper init
