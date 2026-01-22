@@ -31,14 +31,13 @@ jobs:
         with:
           fetch-depth: 0  # Fetch full history for better analysis
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
       - name: Run Groundkeeper
-        uses: efremidze/groundkeeper@v1
+        uses: groundkeeper@v1
         id: groundkeeper
         with:
           config: groundkeeper.yml
@@ -86,7 +85,7 @@ jobs:
             - 🔍 Scans for common issues
             - 💡 Provides actionable suggestions
             
-            [Learn more about Groundkeeper](https://github.com/efremidze/groundkeeper)
+            [Learn more about Groundkeeper](https://github.com/groundkeeper)
             </details>
             `;
             

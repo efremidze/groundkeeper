@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: efremidze/groundkeeper@v1
+      - uses: groundkeeper@v1
         with:
           config: groundkeeper.yml
 ```
@@ -134,7 +134,7 @@ on:
 jobs:
   analyze:
     steps:
-      - uses: efremidze/groundkeeper@v1
+      - uses: groundkeeper@v1
       - uses: actions/github-script@v7
         with:
           script: |
@@ -193,7 +193,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for:
 
 - **Documentation**: See [README.md](README.md)
 - **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Issues**: [GitHub Issues](https://github.com/efremidze/groundkeeper/issues)
+- **Issues**: [GitHub Issues](https://github.com/groundkeeper/issues)
 
 ## License
 
