@@ -16,6 +16,7 @@ class AnalyzePhase extends Phase_1.Phase {
         }
         const findings = [];
         // Analyze based on configured tasks
+        const analyzedTypes = new Set();
         if (context.config.tasks) {
             for (const task of context.config.tasks) {
                 if (task.enabled === false) {
@@ -23,11 +24,16 @@ class AnalyzePhase extends Phase_1.Phase {
                 }
                 const taskFindings = await this.analyzeTask(task, context);
                 findings.push(...taskFindings);
+                analyzedTypes.add(task.type);
             }
         }
-        // Perform default analyses
-        findings.push(...this.analyzeDocumentation(context));
-        findings.push(...this.analyzeGitHubSetup(context));
+        // Perform default analyses only if not already done via tasks
+        if (!analyzedTypes.has('check-documentation')) {
+            findings.push(...this.analyzeDocumentation(context));
+        }
+        if (!analyzedTypes.has('check-github-setup')) {
+            findings.push(...this.analyzeGitHubSetup(context));
+        }
         const result = {
             findings,
             summary: {
@@ -50,6 +56,9 @@ class AnalyzePhase extends Phase_1.Phase {
                 break;
             case 'check-documentation':
                 findings.push(...this.analyzeDocumentation(context));
+                break;
+            case 'check-github-setup':
+                findings.push(...this.analyzeGitHubSetup(context));
                 break;
             case 'check-security':
                 findings.push(...this.analyzeSecurity(context));

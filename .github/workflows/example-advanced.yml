@@ -1,0 +1,145 @@
+# Example: Advanced Caretaker Workflow
+#
+# This example shows how to use Caretaker in a more advanced setup:
+# - Run on a schedule and on pull requests
+# - Post reports as PR comments
+# - Upload reports as artifacts
+
+name: Advanced Caretaker
+
+on:
+  schedule:
+    # Run every Monday at 9 AM UTC
+    - cron: '0 9 * * 1'
+  pull_request:
+    types: [opened, synchronize]
+  workflow_dispatch:  # Allow manual triggers
+
+permissions:
+  contents: read
+  pull-requests: write  # For posting PR comments
+  issues: write         # For creating issues (if enabled)
+
+jobs:
+  maintenance:
+    name: Repository Maintenance Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch full history for better analysis
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Run Caretaker
+        uses: efremidze/caretaker@v1
+        id: caretaker
+        with:
+          config: caretaker.yml
+          working-directory: .
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Caretaker Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: caretaker-report-${{ github.run_number }}
+          path: .caretaker/
+          retention-days: 30
+
+      - name: Post Report as PR Comment
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = '.caretaker/report.md';
+            
+            if (!fs.existsSync(path)) {
+              console.log('No report found');
+              return;
+            }
+            
+            const report = fs.readFileSync(path, 'utf8');
+            const truncated = report.length > 60000 ? 
+              report.substring(0, 60000) + '\n\n... (truncated)' : 
+              report;
+            
+            const body = `## 🔧 Caretaker Maintenance Report
+            
+            ${truncated}
+            
+            <details>
+            <summary>About Caretaker</summary>
+            
+            Caretaker is an automated repository maintenance tool that helps keep your repository healthy.
+            
+            - ✅ Read-only by default
+            - 📊 Generates detailed reports
+            - 🔍 Scans for common issues
+            - 💡 Provides actionable suggestions
+            
+            [Learn more about Caretaker](https://github.com/efremidze/caretaker)
+            </details>
+            `;
+            
+            // Find existing comment
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const existingComment = comments.data.find(
+              c => c.user.type === 'Bot' && c.body.includes('Caretaker Maintenance Report')
+            );
+            
+            if (existingComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: body,
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: body,
+              });
+            }
+
+      - name: Check for Critical Issues
+        if: always()
+        run: |
+          if [ -f .caretaker/report.json ]; then
+            # Parse JSON report and check for critical issues
+            CRITICAL_COUNT=$(cat .caretaker/report.json | jq '[.findings[] | select(.severity == "error")] | length')
+            echo "Critical issues found: $CRITICAL_COUNT"
+            
+            if [ "$CRITICAL_COUNT" -gt 0 ]; then
+              echo "::warning::Found $CRITICAL_COUNT critical issues. Please review the Caretaker report."
+            fi
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### 🔧 Caretaker Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f .caretaker/report.md ]; then
+            cat .caretaker/report.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No report generated" >> $GITHUB_STEP_SUMMARY
+          fi
