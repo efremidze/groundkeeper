@@ -37,7 +37,7 @@ jobs:
           cache: 'npm'
 
       - name: Run Groundkeeper
-        uses: groundkeeper@v1
+        uses: efremidze/groundkeeper@v1
         id: groundkeeper
         with:
           config: groundkeeper.yml
