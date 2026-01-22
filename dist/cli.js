@@ -36,6 +36,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const commander_1 = require("commander");
 const path = __importStar(require("path"));
+const fs = __importStar(require("fs"));
 const caretaker_1 = require("./caretaker");
 const program = new commander_1.Command();
 program
@@ -95,7 +96,6 @@ program
     .description('Initialize a new caretaker.yml configuration file')
     .option('-d, --directory <path>', 'Directory to create config in', process.cwd())
     .action((options) => {
-    const fs = require('fs');
     const configPath = path.join(options.directory, 'caretaker.yml');
     if (fs.existsSync(configPath)) {
         console.error('Error: caretaker.yml already exists');

@@ -54,7 +54,7 @@ export class ActPhase extends Phase {
     // Check if any action types are enabled
     const actions = context.config.actions;
     
-    return Boolean(
+    return !!(
       actions?.createPullRequests ||
       actions?.createIssues ||
       actions?.generateReports

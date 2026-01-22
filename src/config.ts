@@ -43,6 +43,7 @@ export class ConfigLoader {
       }
 
       const fileContent = fs.readFileSync(absolutePath, 'utf8');
+      // yaml.load() is safe by default in v4+
       const parsedConfig = yaml.load(fileContent) as Partial<CaretakerConfig>;
 
       // Merge with defaults

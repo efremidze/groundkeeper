@@ -2,6 +2,7 @@
 
 import { Command } from 'commander';
 import * as path from 'path';
+import * as fs from 'fs';
 import { Caretaker } from './caretaker';
 
 const program = new Command();
@@ -64,7 +65,6 @@ program
   .description('Initialize a new caretaker.yml configuration file')
   .option('-d, --directory <path>', 'Directory to create config in', process.cwd())
   .action((options) => {
-    const fs = require('fs');
     const configPath = path.join(options.directory, 'caretaker.yml');
     
     if (fs.existsSync(configPath)) {

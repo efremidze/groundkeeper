@@ -37,6 +37,9 @@ exports.ScanPhase = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const Phase_1 = require("./Phase");
+// Regex to extract repository owner and name from git remote URL
+// Matches patterns like: git@github.com:owner/repo.git or https://github.com/owner/repo
+const GIT_REMOTE_URL_PATTERN = /url = .*[:\/]([^\/]+)\/([^\/\n]+?)(?:\.git)?$/m;
 /**
  * Scan phase - Scans the repository to collect information
  */
@@ -75,7 +78,7 @@ class ScanPhase extends Phase_1.Phase {
             const gitConfigPath = path.join(workingDir, '.git', 'config');
             if (fs.existsSync(gitConfigPath)) {
                 const gitConfig = fs.readFileSync(gitConfigPath, 'utf8');
-                const remoteMatch = gitConfig.match(/url = .*[:\/]([^\/]+)\/([^\/\n]+?)(?:\.git)?$/m);
+                const remoteMatch = gitConfig.match(GIT_REMOTE_URL_PATTERN);
                 if (remoteMatch) {
                     owner = remoteMatch[1];
                     name = remoteMatch[2];

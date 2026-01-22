@@ -1,6 +1,9 @@
 import { Phase } from './Phase';
 import { CaretakerContext, Plan, PlannedAction } from '../types';
 
+// Estimated lines per newly created file (for impact assessment)
+const ESTIMATED_LINES_PER_FILE = 10;
+
 /**
  * Plan phase - Creates a plan for actions to take based on analysis
  */
@@ -155,7 +158,7 @@ export class PlanPhase extends Phase {
 
     for (const action of actions) {
       if (action.type === 'create-file') {
-        additions += 10; // Estimate
+        additions += ESTIMATED_LINES_PER_FILE;
       } else if (action.type === 'update-gitignore') {
         additions += 1;
       }

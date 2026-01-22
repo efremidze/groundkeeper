@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PlanPhase = void 0;
 const Phase_1 = require("./Phase");
+// Estimated lines per newly created file (for impact assessment)
+const ESTIMATED_LINES_PER_FILE = 10;
 /**
  * Plan phase - Creates a plan for actions to take based on analysis
  */
@@ -139,7 +141,7 @@ class PlanPhase extends Phase_1.Phase {
         let additions = 0;
         for (const action of actions) {
             if (action.type === 'create-file') {
-                additions += 10; // Estimate
+                additions += ESTIMATED_LINES_PER_FILE;
             }
             else if (action.type === 'update-gitignore') {
                 additions += 1;

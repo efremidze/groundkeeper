@@ -83,7 +83,7 @@ class ActPhase extends Phase_1.Phase {
     isActingAllowed(context) {
         // Check if any action types are enabled
         const actions = context.config.actions;
-        return Boolean(actions?.createPullRequests ||
+        return !!(actions?.createPullRequests ||
             actions?.createIssues ||
             actions?.generateReports);
     }

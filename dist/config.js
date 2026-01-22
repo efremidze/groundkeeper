@@ -74,6 +74,7 @@ class ConfigLoader {
                 return DEFAULT_CONFIG;
             }
             const fileContent = fs.readFileSync(absolutePath, 'utf8');
+            // yaml.load() is safe by default in v4+
             const parsedConfig = yaml.load(fileContent);
             // Merge with defaults
             return this.mergeWithDefaults(parsedConfig);

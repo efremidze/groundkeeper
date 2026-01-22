@@ -44,7 +44,6 @@ export class AnalyzePhase extends Phase {
         byType: this.summarizeByType(findings),
       },
     };
-
     // Store result in context
     context.results.analyze = result;
 
