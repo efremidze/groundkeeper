@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       
       - name: Run Groundkeeper
-        uses: groundkeeper@v1
+        uses: efremidze/groundkeeper@v1
         with:
           config: groundkeeper.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -254,7 +254,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: groundkeeper@v1
+      - uses: efremidze/groundkeeper@v1
 ```
 
 ## Development
