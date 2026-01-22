@@ -1,0 +1,53 @@
+# Caretaker Configuration Example
+# This file defines maintenance tasks for your repository
+
+version: '1.0'
+
+# Repository settings
+repository:
+  defaultBranch: main
+
+# Maintenance tasks to perform
+tasks:
+  # Check for missing or outdated documentation
+  - id: check-docs
+    type: check-documentation
+    description: Check for missing documentation files
+    enabled: true
+
+  # Check GitHub Actions setup
+  - id: check-github
+    type: check-github-setup
+    description: Check GitHub Actions workflows and setup
+    enabled: true
+
+  # Check dependencies (for Node.js projects)
+  - id: check-deps
+    type: check-dependencies
+    description: Analyze project dependencies
+    enabled: false
+
+  # Check for security issues
+  - id: check-security
+    type: check-security
+    description: Check for common security issues
+    enabled: true
+
+# Actions to perform based on analysis
+actions:
+  # Create pull requests for proposed changes
+  createPullRequests: false
+  
+  # Create issues for findings
+  createIssues: false
+  
+  # Generate reports (always recommended)
+  generateReports: true
+
+# Output settings
+output:
+  # Directory for generated reports
+  directory: .caretaker
+  
+  # Output format: json, markdown, or html
+  format: markdown

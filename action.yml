@@ -1,0 +1,73 @@
+name: 'Caretaker'
+description: 'GitHub Actions repository maintenance tool'
+author: 'Lasha Efremidze'
+
+branding:
+  icon: 'tool'
+  color: 'blue'
+
+inputs:
+  config:
+    description: 'Path to caretaker.yml configuration file'
+    required: false
+    default: 'caretaker.yml'
+  working-directory:
+    description: 'Working directory for the action'
+    required: false
+    default: '.'
+  github-token:
+    description: 'GitHub token for API access'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  report-path:
+    description: 'Path to the generated report'
+    value: ${{ steps.run.outputs.report-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install Caretaker
+      shell: bash
+      run: |
+        if [ -f "${{ github.action_path }}/package.json" ]; then
+          cd "${{ github.action_path }}"
+          npm install --production
+          npm run build
+        else
+          npm install -g @efremidze/caretaker
+        fi
+
+    - name: Run Caretaker
+      id: run
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        cd "${{ inputs.working-directory }}"
+        
+        if [ -f "${{ github.action_path }}/dist/cli.js" ]; then
+          node "${{ github.action_path }}/dist/cli.js" run --config "${{ inputs.config }}"
+        else
+          caretaker run --config "${{ inputs.config }}"
+        fi
+        
+        # Set output
+        REPORT_PATH="${{ inputs.working-directory }}/.caretaker/report.md"
+        if [ -f "$REPORT_PATH" ]; then
+          echo "report-path=$REPORT_PATH" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Upload Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: caretaker-report
+        path: ${{ inputs.working-directory }}/.caretaker/
+        if-no-files-found: ignore
