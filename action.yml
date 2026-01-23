@@ -8,9 +8,9 @@ branding:
 
 inputs:
   config:
-    description: 'Path to groundkeeper.yml configuration file'
+    description: 'Path to agent.yml configuration file'
     required: false
-    default: 'groundkeeper.yml'
+    default: '.github/agent.yml'
   working-directory:
     description: 'Working directory for the action'
     required: false
