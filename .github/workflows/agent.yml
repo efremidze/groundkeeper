@@ -23,9 +23,9 @@ jobs:
           node-version: 20
 
       - name: Install agent
-        run: npm install -g repo-agent
+        run: npm install -g groundkeeper
 
       - name: Run agent
-        run: repo-agent run --config .github/agent.yml
+        run: groundkeeper run --config .github/agent.yml
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

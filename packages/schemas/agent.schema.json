@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Repo Agent Configuration",
+  "title": "Groundkeeper Configuration",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "mode", "scope", "budgets", "rules"],
