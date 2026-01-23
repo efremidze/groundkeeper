@@ -16,7 +16,7 @@ ARCHITECTURE REQUIREMENTS
 1. Core concepts
 - The YAML config (`.github/agent.yml`) is the source of truth
 - The agent is a runner, not a SaaS
-- No network access during agent execution
+- No arbitrary network access. The agent may only communicate with explicitly configured LLM runtimes via the runner.
 - No direct GitHub API calls from the LLM
 - LLM outputs MUST be structured JSON validated by schemas
 
