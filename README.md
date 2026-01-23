@@ -1,15 +1,21 @@
 # Groundkeeper
 
-An open-source GitHub Actions repository maintenance tool that helps keep your repositories healthy and up-to-date.
+Groundkeeper is a deterministic, YAML-driven repository maintenance agent that runs primarily in GitHub Actions. It is designed to be safe, reviewable, and boring: every output is structured, validated, and generated under strict budgets and scope rules.
+
+## Philosophy & Safety
+
+- **YAML is the source of truth** — `.github/agent.yml` defines scope, budgets, and runtime settings.
+- **Report-only by default** — publishing is opt-in and gated by config.
+- **Deterministic stages** — fixed stages with schema-validated I/O.
+- **No hidden automation** — no auto-merge, no background services.
+- **Scoped execution** — out-of-scope changes are rejected before LLM calls.
 
 ## Features
 
-- **YAML-driven configuration** - Define maintenance rules in a simple `groundkeeper.yml` file
-- **Read-only by default** - Safe to run without worrying about accidental changes
-- **Deterministic output** - Predictable and reviewable results
-- **Phase-based execution** - Clear separation: scan → analyze → plan → propose → act
-- **No auto-merge** - All changes require manual review and approval
-- **CLI and GitHub Action** - Use locally or as part of your CI/CD pipeline
+- **Schema-validated configuration** via `packages/schemas/agent.schema.json`
+- **Strict stage boundaries**: Preflight → Analysis → Plan → Patch → Verify → Publish
+- **Prompt templates** per stage in `prompts/`
+- **CLI + GitHub Action** wrapper for consistent automation
 
 ## Installation
 
@@ -39,7 +45,7 @@ jobs:
       - name: Run Groundkeeper
         uses: efremidze/groundkeeper@v1
         with:
-          config: groundkeeper.yml
+          config: .github/agent.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Upload Report
@@ -51,47 +57,45 @@ jobs:
 
 ## Quick Start
 
-1. **Initialize configuration**:
-
-```bash
-groundkeeper init
-```
-
-This creates a `groundkeeper.yml` file in your repository.
-
-2. **Edit configuration** to define your maintenance tasks:
+1. **Create `.github/agent.yml`**:
 
 ```yaml
+$schema: ../packages/schemas/agent.schema.json
 version: '1.0'
+mode: report-only
 
-repository:
-  defaultBranch: main
+scope:
+  include:
+    - src/**
+    - docs/**
+    - README.md
+  exclude:
+    - node_modules/**
+    - dist/**
 
-tasks:
-  - id: check-docs
-    type: check-documentation
-    description: Check for missing documentation
-    enabled: true
+budgets:
+  maxFiles: 100
+  maxDiffLines: 800
+  maxTokens: 10000
 
-  - id: check-github
-    type: check-github-setup
-    description: Check GitHub Actions setup
-    enabled: true
+rules:
+  allow:
+    - documentation
+    - formatting
+  deny:
+    - dependency-upgrades
 
-actions:
-  createPullRequests: false
-  createIssues: false
-  generateReports: true
+runtime:
+  provider: openai
 
-output:
-  directory: .groundkeeper
-  format: markdown
+publish:
+  enabled: false
 ```
 
-3. **Run Groundkeeper**:
+2. **Run Groundkeeper**:
 
 ```bash
-groundkeeper run
+groundkeeper run --config .github/agent.yml
 ```
 
 ## Usage
@@ -100,41 +104,14 @@ groundkeeper run
 
 #### `groundkeeper run`
 
-Run all phases (scan → analyze → plan → propose → act):
+Run the deterministic stage pipeline:
 
 ```bash
 groundkeeper run [options]
 
 Options:
-  -c, --config <path>      Path to configuration file (default: "groundkeeper.yml")
+  -c, --config <path>      Path to configuration file (default: ".github/agent.yml")
   -d, --directory <path>   Working directory (default: current directory)
-```
-
-#### `groundkeeper scan`
-
-Run only the scan phase:
-
-```bash
-groundkeeper scan [options]
-```
-
-#### `groundkeeper analyze`
-
-Run scan and analyze phases:
-
-```bash
-groundkeeper analyze [options]
-```
-
-#### `groundkeeper init`
-
-Initialize a new configuration file:
-
-```bash
-groundkeeper init [options]
-
-Options:
-  -d, --directory <path>   Directory to create config in (default: current directory)
 ```
 
 ## Configuration
@@ -142,102 +119,70 @@ Options:
 ### Schema
 
 ```yaml
-version: string           # Configuration version (required)
+version: string                # Configuration version (required)
+mode: report-only              # Safety mode
 
-repository:
-  defaultBranch: string   # Default branch name (default: "main")
+scope:                          # Allowed repo paths
+  include: [string]
+  exclude: [string]
 
-tasks:                    # List of maintenance tasks
-  - id: string           # Unique task identifier
-    type: string         # Task type
-    description: string  # Task description
-    enabled: boolean     # Whether task is enabled (default: true)
-    config: object       # Task-specific configuration
+budgets:                        # Hard limits before LLM calls
+  maxFiles: number
+  maxDiffLines: number
+  maxTokens: number
 
-actions:                  # Actions to perform
-  createPullRequests: boolean    # Create PRs for changes (default: false)
-  createIssues: boolean          # Create issues for findings (default: false)
-  generateReports: boolean       # Generate reports (default: true)
+rules:                          # Allowed/denied rule categories
+  allow: [string]
+  deny: [string]
 
-output:                   # Output settings
-  directory: string      # Output directory (default: ".groundkeeper")
-  format: string         # Output format: json, markdown, html (default: "markdown")
+runtime:                        # LLM runtime selection
+  provider: openai | copilot
+
+publish:                        # Publishing behavior (opt-in)
+  enabled: boolean
+  target: pr | issue
 ```
 
-### Task Types
+## Stages
 
-- `check-documentation` - Check for missing or outdated documentation
-- `check-github-setup` - Check GitHub Actions and repository setup
-- `check-dependencies` - Analyze project dependencies
-- `check-security` - Check for security issues
+Groundkeeper executes fixed stages with schema-validated inputs/outputs:
 
-## Phases
-
-Groundkeeper runs in strict phases to ensure predictable and safe operation:
-
-1. **Scan** - Collects information about the repository
-   - Files, directories, metadata
-   - Package information
-   - Git configuration
-
-2. **Analyze** - Analyzes collected data and generates findings
-   - Documentation completeness
-   - Security issues
-   - Best practices
-
-3. **Plan** - Creates a plan for addressing findings
-   - Proposes actions
-   - Estimates impact
-
-4. **Propose** - Creates concrete proposals for changes
-   - Generates descriptions
-   - Requires approval by default
-
-5. **Act** - Executes approved actions (only if explicitly allowed)
-   - Generates reports
-   - Creates PRs/issues (if enabled)
-   - Never auto-merges
+1. **Preflight** — deterministic repo facts and validation (no LLM)
+2. **Analysis** — read-only analysis (LLM)
+3. **Plan** — plan only (LLM)
+4. **Patch** — diff-only output (LLM)
+5. **Verify** — runner executes checks; LLM interprets results
+6. **Publish** — report content for PR/issue (LLM), published by CLI if enabled
 
 ## Core Principles
 
 ### YAML is the Contract
 
-All maintenance rules are defined in `groundkeeper.yml`. This makes the tool's behavior explicit and version-controlled.
+All behavior is defined in `.github/agent.yml`. This makes the agent's behavior explicit and version-controlled.
 
 ### Read-only by Default
 
-Groundkeeper won't make changes unless explicitly configured to do so. By default, it only generates reports.
+Groundkeeper will not publish changes unless `publish.enabled` is explicitly set to `true`.
 
 ### Deterministic Output
 
-Given the same repository state and configuration, Groundkeeper produces the same results.
+Given the same repository state and configuration, Groundkeeper produces the same structured outputs.
 
 ### No Direct Commits
 
-Groundkeeper never commits directly to your repository. All changes go through PRs that require manual review.
+Groundkeeper does not commit changes directly. Publishing is handled by the CLI and Action with explicit configuration.
 
 ### No Auto-merge
 
-Even when creating PRs, Groundkeeper never auto-merges. All changes require human approval.
+Even when publishing, Groundkeeper never auto-merges.
 
 ## Examples
 
 ### Generate a maintenance report
 
 ```bash
-groundkeeper run
+groundkeeper run --config .github/agent.yml
 cat .groundkeeper/report.md
-```
-
-### Check only documentation
-
-```yaml
-# groundkeeper.yml
-version: '1.0'
-tasks:
-  - id: docs-only
-    type: check-documentation
-    enabled: true
 ```
 
 ### Run in CI/CD
@@ -255,6 +200,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: efremidze/groundkeeper@v1
+        with:
+          config: .github/agent.yml
 ```
 
 ## Development
