@@ -107,8 +107,30 @@ const writePublishPayload = (
 
 const program = new Command();
 
+const resolveProjectRoot = (): string => {
+  // Start from this file's directory and walk up until we find a package.json.
+  let currentDir = __dirname;
+
+  // Limit the number of iterations to avoid infinite loops in unexpected environments.
+  for (let i = 0; i < 10; i += 1) {
+    const candidate = path.join(currentDir, 'package.json');
+    if (fs.existsSync(candidate)) {
+      return currentDir;
+    }
+    const parentDir = path.dirname(currentDir);
+    if (parentDir === currentDir) {
+      break;
+    }
+    currentDir = parentDir;
+  }
+
+  // Fallback to the original directory if no package.json is found.
+  return __dirname;
+};
+
 const resolveStageSchemaPath = (schemaFile: string): string => {
-  return path.resolve(__dirname, '..', '..', 'schemas', 'stages', schemaFile);
+  const projectRoot = resolveProjectRoot();
+  return path.join(projectRoot, 'schemas', 'stages', schemaFile);
 };
 
 const resolvePromptPath = (promptFile: string): string => {
