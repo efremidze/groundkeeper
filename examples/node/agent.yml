@@ -24,3 +24,6 @@ rules:
 
 runtime:
   provider: openai
+
+publish:
+  enabled: false

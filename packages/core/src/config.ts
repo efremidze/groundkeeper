@@ -22,6 +22,10 @@ export interface AgentConfig {
   runtime?: {
     provider?: 'openai' | 'copilot';
   };
+  publish?: {
+    enabled: boolean;
+    target?: 'pr' | 'issue';
+  };
 }
 
 export const loadAgentConfig = (configPath: string): AgentConfig => {
@@ -49,7 +53,16 @@ const validateConfig = (config: AgentConfig | undefined): string[] => {
     return ['- at root: configuration must be an object'];
   }
 
-  const topLevelKeys = new Set(['$schema', 'version', 'mode', 'scope', 'budgets', 'rules', 'runtime']);
+  const topLevelKeys = new Set([
+    '$schema',
+    'version',
+    'mode',
+    'scope',
+    'budgets',
+    'rules',
+    'runtime',
+    'publish',
+  ]);
   for (const key of Object.keys(config)) {
     if (!topLevelKeys.has(key)) {
       errors.push(`- at root: unknown field "${key}"`);
@@ -139,6 +152,23 @@ const validateConfig = (config: AgentConfig | undefined): string[] => {
 
     if (config.runtime.provider && !['openai', 'copilot'].includes(config.runtime.provider)) {
       errors.push('- at /runtime/provider: must be "openai" or "copilot"');
+    }
+  }
+
+  if (config.publish) {
+    const publishKeys = new Set(['enabled', 'target']);
+    for (const key of Object.keys(config.publish)) {
+      if (!publishKeys.has(key)) {
+        errors.push(`- at /publish: unknown field "${key}"`);
+      }
+    }
+
+    if (typeof config.publish.enabled !== 'boolean') {
+      errors.push('- at /publish/enabled: must be a boolean');
+    }
+
+    if (config.publish.target && !['pr', 'issue'].includes(config.publish.target)) {
+      errors.push('- at /publish/target: must be "pr" or "issue"');
     }
   }
 
