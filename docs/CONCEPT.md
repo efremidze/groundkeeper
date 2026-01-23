@@ -1,4 +1,4 @@
-You are implementing an open-source Node.js project called `repo-agent`.
+You are implementing an open-source Node.js project called `groundskeeper`.
 
 The project goal:
 - Provide a deterministic, YAML-driven repository maintenance agent
@@ -21,7 +21,7 @@ ARCHITECTURE REQUIREMENTS
 - LLM outputs MUST be structured JSON validated by schemas
 
 2. Execution model
-- CLI-first (`repo-agent run`)
+- CLI-first (`groundskeeper run`)
 - GitHub Action wraps the CLI
 - Runner orchestrates stages deterministically
 - Each stage has its own prompt template and JSON schema
@@ -45,7 +45,7 @@ ARCHITECTURE REQUIREMENTS
 
 REPO STRUCTURE (CREATE THIS)
 
-repo-agent/
+groundskeeper/
 ├─ packages/
 │  ├─ cli/                # Node CLI
 │  ├─ core/               # orchestration + validation
@@ -80,7 +80,7 @@ IMPLEMENTATION TASKS (DO IN ORDER)
 - reject unknown fields
 
 2. Implement the CLI
-- `repo-agent run --config <path>`
+- `groundskeeper run --config <path>`
 - detect npm / pnpm / yarn
 - collect repo facts (Node version, scripts, tooling)
 - enforce scope + budgets BEFORE LLM calls
@@ -108,7 +108,7 @@ IMPLEMENTATION TASKS (DO IN ORDER)
 
 7. Implement GitHub Action
 - installs CLI
-- runs `repo-agent run`
+- runs `groundskeeper run`
 - publishes PR or issue via CLI (not LLM)
 
 ---
