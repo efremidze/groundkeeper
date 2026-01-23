@@ -8,6 +8,10 @@ import {
   checkScope,
   collectRepoFacts,
   loadAgentConfig,
+  runStages,
+  StageDefinition,
+  StageResult,
+  RepoFacts,
 } from '../../core/src/index';
 
 const collectRepoFileList = (workingDirectory: string): string[] => {
@@ -41,6 +45,7 @@ const writeReport = (
   configPath: string,
   config: Record<string, unknown>,
   repoFacts: Record<string, unknown>,
+  stageResults: Array<StageResult<unknown>>,
 ): string => {
   const reportLines = [
     '# Groundkeeper Report',
@@ -56,6 +61,11 @@ const writeReport = (
     '## Repository Facts',
     '```json',
     JSON.stringify(repoFacts, null, 2),
+    '```',
+    '',
+    '## Stage Results',
+    '```json',
+    JSON.stringify(stageResults, null, 2),
     '```',
     '',
   ];
@@ -83,6 +93,72 @@ const writePublishPayload = (
 
 const program = new Command();
 
+const resolveStageSchemaPath = (schemaFile: string): string => {
+  return path.resolve(__dirname, '..', '..', 'schemas', 'stages', schemaFile);
+};
+
+const buildStages = (
+  workingDirectory: string,
+  repoFacts: RepoFacts,
+): Array<StageDefinition<unknown, unknown>> => {
+  return [
+    {
+      name: 'preflight',
+      inputSchemaPath: resolveStageSchemaPath('preflight.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('preflight.output.schema.json'),
+      run: async () => ({
+        ok: true,
+        notes: [
+          `Repo: ${repoFacts.packageName ?? path.basename(workingDirectory)}`,
+          `Node: ${repoFacts.nodeVersion ?? 'unknown'}`,
+        ],
+      }),
+    },
+    {
+      name: 'analysis',
+      inputSchemaPath: resolveStageSchemaPath('analysis.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('analysis.output.schema.json'),
+      run: async () => ({
+        summary: 'Analysis skipped (LLM runtime not configured in CLI).',
+        findings: [],
+      }),
+    },
+    {
+      name: 'plan',
+      inputSchemaPath: resolveStageSchemaPath('plan.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('plan.output.schema.json'),
+      run: async () => ({
+        steps: ['No planned changes.'],
+      }),
+    },
+    {
+      name: 'patch',
+      inputSchemaPath: resolveStageSchemaPath('patch.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('patch.output.schema.json'),
+      run: async () => ({
+        diff: '',
+      }),
+    },
+    {
+      name: 'verify',
+      inputSchemaPath: resolveStageSchemaPath('verify.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('verify.output.schema.json'),
+      run: async () => ({
+        checks: [{ name: 'verification', status: 'skipped' }],
+      }),
+    },
+    {
+      name: 'publish',
+      inputSchemaPath: resolveStageSchemaPath('publish.input.schema.json'),
+      outputSchemaPath: resolveStageSchemaPath('publish.output.schema.json'),
+      run: async () => ({
+        title: 'Groundkeeper report',
+        body: 'Publishing skipped (LLM runtime not configured in CLI).',
+      }),
+    },
+  ];
+};
+
 program
   .name('groundkeeper')
   .description('Deterministic repository maintenance agent')
@@ -93,7 +169,7 @@ program
   .description('Run the groundkeeper workflow')
   .option('-c, --config <path>', 'Path to agent.yml', '.github/agent.yml')
   .option('-d, --directory <path>', 'Working directory', process.cwd())
-  .action((options: { config: string; directory: string }) => {
+  .action(async (options: { config: string; directory: string }) => {
     const workingDirectory = path.resolve(options.directory);
     const configPath = path.resolve(workingDirectory, options.config);
     const config = loadAgentConfig(configPath);
@@ -115,7 +191,20 @@ program
     }
 
     const outputDir = ensureOutputDirectory(workingDirectory);
-    const reportPath = writeReport(outputDir, configPath, config, repoFacts);
+    const stages = buildStages(workingDirectory, repoFacts);
+    const stageResults = await runStages(
+      stages,
+      {
+        workingDirectory,
+        config,
+        logger: {
+          log: (message) => console.log(message),
+        },
+      },
+      {},
+    );
+
+    const reportPath = writeReport(outputDir, configPath, config, repoFacts, stageResults);
     if (config.publish?.enabled) {
       const publishTarget = config.publish.target ?? 'issue';
       const title = `Groundkeeper report for ${repoFacts.packageName ?? path.basename(workingDirectory)}`;
