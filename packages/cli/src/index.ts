@@ -7,12 +7,26 @@ import {
   checkBudgets,
   checkScope,
   collectRepoFacts,
+  buildPromptPayload,
+  loadPromptTemplate,
   loadAgentConfig,
   runStages,
+  serializePromptPayload,
   StageDefinition,
   StageResult,
   RepoFacts,
 } from '../../core/src/index';
+import { createOpenAiRuntime } from '../../runtimes/openai/src/index';
+import { createCopilotRuntime } from '../../runtimes/copilot/src/index';
+
+type LlmMessage = {
+  role: 'system' | 'user';
+  content: string;
+};
+
+type LlmRuntime = {
+  generateJson: (messages: LlmMessage[]) => Promise<unknown>;
+};
 
 const collectRepoFileList = (workingDirectory: string): string[] => {
   const entries = fs.readdirSync(workingDirectory, { withFileTypes: true });
@@ -97,10 +111,73 @@ const resolveStageSchemaPath = (schemaFile: string): string => {
   return path.resolve(__dirname, '..', '..', 'schemas', 'stages', schemaFile);
 };
 
+const resolvePromptPath = (promptFile: string): string => {
+  return path.resolve(__dirname, '..', '..', '..', 'prompts', promptFile);
+};
+
+const resolveSchemaContent = (schemaPath: string): string => {
+  return fs.readFileSync(schemaPath, 'utf8');
+};
+
+const createRuntime = (provider?: string): LlmRuntime | null => {
+  if (!provider) {
+    return null;
+  }
+
+  if (provider === 'openai') {
+    const apiKey = process.env.OPENAI_API_KEY ?? '';
+    const model = process.env.OPENAI_MODEL ?? '';
+    const endpoint = process.env.OPENAI_ENDPOINT;
+
+    if (!apiKey || !model) {
+      return null;
+    }
+
+    return createOpenAiRuntime({ apiKey, model, endpoint });
+  }
+
+  if (provider === 'copilot') {
+    const model = process.env.COPILOT_MODEL ?? '';
+
+    if (!model) {
+      return null;
+    }
+
+    return createCopilotRuntime({ model });
+  }
+
+  return null;
+};
+
+const runLlmStage = async (options: {
+  runtime: LlmRuntime;
+  systemPrompt: string;
+  stagePrompt: string;
+  schema: string;
+  context: unknown;
+}): Promise<unknown> => {
+  const payload = buildPromptPayload({
+    systemPrompt: options.systemPrompt,
+    stagePrompt: options.stagePrompt,
+    schema: options.schema,
+    context: options.context,
+  });
+  const messages: LlmMessage[] = [
+    { role: 'system', content: options.systemPrompt },
+    { role: 'user', content: serializePromptPayload(payload) },
+  ];
+
+  return options.runtime.generateJson(messages);
+};
+
 const buildStages = (
   workingDirectory: string,
   repoFacts: RepoFacts,
+  runtimeProvider?: string,
 ): Array<StageDefinition<unknown, unknown>> => {
+  const stageRuntime = createRuntime(runtimeProvider);
+  const systemPrompt = loadPromptTemplate(resolvePromptPath('system.md'));
+
   return [
     {
       name: 'preflight',
@@ -118,43 +195,97 @@ const buildStages = (
       name: 'analysis',
       inputSchemaPath: resolveStageSchemaPath('analysis.input.schema.json'),
       outputSchemaPath: resolveStageSchemaPath('analysis.output.schema.json'),
-      run: async () => ({
-        summary: 'Analysis skipped (LLM runtime not configured in CLI).',
-        findings: [],
-      }),
+      run: async (_context, input) => {
+        if (!stageRuntime) {
+          return {
+            summary: 'Analysis skipped (LLM runtime not configured in CLI).',
+            findings: [],
+          };
+        }
+
+        return runLlmStage({
+          runtime: stageRuntime,
+          systemPrompt,
+          stagePrompt: loadPromptTemplate(resolvePromptPath('analysis.md')),
+          schema: resolveSchemaContent(resolveStageSchemaPath('analysis.output.schema.json')),
+          context: input,
+        });
+      },
     },
     {
       name: 'plan',
       inputSchemaPath: resolveStageSchemaPath('plan.input.schema.json'),
       outputSchemaPath: resolveStageSchemaPath('plan.output.schema.json'),
-      run: async () => ({
-        steps: ['No planned changes.'],
-      }),
+      run: async (_context, input) => {
+        if (!stageRuntime) {
+          return { steps: ['No planned changes.'] };
+        }
+
+        return runLlmStage({
+          runtime: stageRuntime,
+          systemPrompt,
+          stagePrompt: loadPromptTemplate(resolvePromptPath('plan.md')),
+          schema: resolveSchemaContent(resolveStageSchemaPath('plan.output.schema.json')),
+          context: input,
+        });
+      },
     },
     {
       name: 'patch',
       inputSchemaPath: resolveStageSchemaPath('patch.input.schema.json'),
       outputSchemaPath: resolveStageSchemaPath('patch.output.schema.json'),
-      run: async () => ({
-        diff: '',
-      }),
+      run: async (_context, input) => {
+        if (!stageRuntime) {
+          return { diff: '' };
+        }
+
+        return runLlmStage({
+          runtime: stageRuntime,
+          systemPrompt,
+          stagePrompt: loadPromptTemplate(resolvePromptPath('patch.md')),
+          schema: resolveSchemaContent(resolveStageSchemaPath('patch.output.schema.json')),
+          context: input,
+        });
+      },
     },
     {
       name: 'verify',
       inputSchemaPath: resolveStageSchemaPath('verify.input.schema.json'),
       outputSchemaPath: resolveStageSchemaPath('verify.output.schema.json'),
-      run: async () => ({
-        checks: [{ name: 'verification', status: 'skipped' }],
-      }),
+      run: async (_context, input) => {
+        if (!stageRuntime) {
+          return { checks: [{ name: 'verification', status: 'skipped' }] };
+        }
+
+        return runLlmStage({
+          runtime: stageRuntime,
+          systemPrompt,
+          stagePrompt: loadPromptTemplate(resolvePromptPath('verify.md')),
+          schema: resolveSchemaContent(resolveStageSchemaPath('verify.output.schema.json')),
+          context: input,
+        });
+      },
     },
     {
       name: 'publish',
       inputSchemaPath: resolveStageSchemaPath('publish.input.schema.json'),
       outputSchemaPath: resolveStageSchemaPath('publish.output.schema.json'),
-      run: async () => ({
-        title: 'Groundkeeper report',
-        body: 'Publishing skipped (LLM runtime not configured in CLI).',
-      }),
+      run: async (_context, input) => {
+        if (!stageRuntime) {
+          return {
+            title: 'Groundkeeper report',
+            body: 'Publishing skipped (LLM runtime not configured in CLI).',
+          };
+        }
+
+        return runLlmStage({
+          runtime: stageRuntime,
+          systemPrompt,
+          stagePrompt: loadPromptTemplate(resolvePromptPath('publish.md')),
+          schema: resolveSchemaContent(resolveStageSchemaPath('publish.output.schema.json')),
+          context: input,
+        });
+      },
     },
   ];
 };
@@ -191,7 +322,7 @@ program
     }
 
     const outputDir = ensureOutputDirectory(workingDirectory);
-    const stages = buildStages(workingDirectory, repoFacts);
+    const stages = buildStages(workingDirectory, repoFacts, config.runtime?.provider);
     const stageResults = await runStages(
       stages,
       {
