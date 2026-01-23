@@ -5,6 +5,9 @@
   "additionalProperties": false,
   "required": ["version", "mode", "scope", "budgets", "rules"],
   "properties": {
+    "$schema": {
+      "type": "string"
+    },
     "version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$"

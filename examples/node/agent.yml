@@ -1,3 +1,4 @@
+$schema: ../../packages/schemas/agent.schema.json
 version: '1.0'
 mode: report-only
 

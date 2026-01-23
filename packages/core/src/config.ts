@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as yaml from 'js-yaml';
 
 export interface AgentConfig {
+  $schema?: string;
   version: string;
   mode: 'report-only';
   scope: {
@@ -48,11 +49,15 @@ const validateConfig = (config: AgentConfig | undefined): string[] => {
     return ['- at root: configuration must be an object'];
   }
 
-  const topLevelKeys = new Set(['version', 'mode', 'scope', 'budgets', 'rules', 'runtime']);
+  const topLevelKeys = new Set(['$schema', 'version', 'mode', 'scope', 'budgets', 'rules', 'runtime']);
   for (const key of Object.keys(config)) {
     if (!topLevelKeys.has(key)) {
       errors.push(`- at root: unknown field "${key}"`);
     }
+  }
+
+  if (typeof config.$schema !== 'undefined' && typeof config.$schema !== 'string') {
+    errors.push('- at /$schema: must be a string');
   }
 
   if (!config.version || !/^\d+\.\d+$/.test(config.version)) {
