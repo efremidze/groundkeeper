@@ -30,6 +30,57 @@ const collectRepoFileList = (workingDirectory: string): string[] => {
   return files;
 };
 
+const ensureOutputDirectory = (workingDirectory: string): string => {
+  const outputDir = path.join(workingDirectory, '.groundkeeper');
+  fs.mkdirSync(outputDir, { recursive: true });
+  return outputDir;
+};
+
+const writeReport = (
+  outputDir: string,
+  configPath: string,
+  config: Record<string, unknown>,
+  repoFacts: Record<string, unknown>,
+): string => {
+  const reportLines = [
+    '# Groundkeeper Report',
+    '',
+    `Generated: ${new Date().toISOString()}`,
+    `Config: ${configPath}`,
+    '',
+    '## Configuration',
+    '```json',
+    JSON.stringify(config, null, 2),
+    '```',
+    '',
+    '## Repository Facts',
+    '```json',
+    JSON.stringify(repoFacts, null, 2),
+    '```',
+    '',
+  ];
+
+  const reportPath = path.join(outputDir, 'report.md');
+  fs.writeFileSync(reportPath, reportLines.join('\n'));
+  return reportPath;
+};
+
+const writePublishPayload = (
+  outputDir: string,
+  publishTarget: string,
+  title: string,
+  body: string,
+): void => {
+  const payload = {
+    enabled: true,
+    target: publishTarget,
+    title,
+    body,
+  };
+  const publishPath = path.join(outputDir, 'publish.json');
+  fs.writeFileSync(publishPath, JSON.stringify(payload, null, 2));
+};
+
 const program = new Command();
 
 program
@@ -63,10 +114,20 @@ program
       throw new Error(`Budget enforcement failed:\n${budgetCheck.errors.join('\n')}`);
     }
 
+    const outputDir = ensureOutputDirectory(workingDirectory);
+    const reportPath = writeReport(outputDir, configPath, config, repoFacts);
+    if (config.publish?.enabled) {
+      const publishTarget = config.publish.target ?? 'issue';
+      const title = `Groundkeeper report for ${repoFacts.packageName ?? path.basename(workingDirectory)}`;
+      const body = fs.readFileSync(reportPath, 'utf8');
+      writePublishPayload(outputDir, publishTarget, title, body);
+    }
+
     console.log('✅ Loaded configuration');
     console.log(JSON.stringify(config, null, 2));
     console.log('✅ Repository facts');
     console.log(JSON.stringify(repoFacts, null, 2));
+    console.log(`✅ Report written to ${reportPath}`);
   });
 
 program.parse();
