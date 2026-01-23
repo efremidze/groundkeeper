@@ -1,0 +1,25 @@
+version: '1.0'
+mode: report-only
+
+scope:
+  include:
+    - src/**
+    - README.md
+  exclude:
+    - node_modules/**
+    - dist/**
+
+budgets:
+  maxFiles: 50
+  maxDiffLines: 500
+  maxTokens: 8000
+
+rules:
+  allow:
+    - documentation
+    - formatting
+  deny:
+    - dependency-upgrades
+
+runtime:
+  provider: openai

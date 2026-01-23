@@ -1,55 +1,26 @@
-version: 1
-
-agent:
-  runtime: node
-  model: gpt-4.1
-  temperature: 0.1
-
-mode: pr # report | pr
-
-schedule:
-  cadence: weekly
+version: '1.0'
+mode: report-only
 
 scope:
   include:
     - src/**
-    - lib/**
-    - packages/**
+    - docs/**
+    - README.md
   exclude:
     - node_modules/**
     - dist/**
-    - build/**
-    - coverage/**
-    - "**/*.snap"
 
 budgets:
-  max_files: 20
-  max_diff_lines: 400
-  max_tokens: 6000
+  maxFiles: 100
+  maxDiffLines: 800
+  maxTokens: 10000
 
 rules:
-  node:
-    - prefer_async_await
-    - no_sync_fs
-    - no_any_type
-    - explicit_error_handling
-    - remove_dead_code
-    - modern_es_syntax
+  allow:
+    - documentation
+    - formatting
+  deny:
+    - dependency-upgrades
 
-  dependencies:
-    - flag_unused_deps
-    - flag_outdated_deps
-
-  docs:
-    - readme_matches_scripts
-    - document_env_vars
-
-verify:
-  run_tests: true
-  run_lint: true
-
-output:
-  pr_title: "chore: automated repo maintenance"
-  pr_labels:
-    - maintenance
-    - agent
+runtime:
+  provider: openai
