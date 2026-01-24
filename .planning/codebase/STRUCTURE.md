@@ -5,7 +5,7 @@
 ## Directory Layout
 
 ```
-caretaker/
+groundkeeper/
 ├── src/                          # Legacy Groundkeeper phases (old workflow)
 │   ├── index.ts                  # Public exports
 │   ├── cli.ts                    # CLI commands (scan, analyze, init, run)

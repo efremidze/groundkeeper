@@ -162,8 +162,8 @@ Verified patterns from codebase analysis:
 grep -r "from ['\"].*\.\.\/\.\.\/src" packages/
 # Result: No matches (safe to delete)
 
-# Check for @caretaker/ scoped imports (might reference old exports)
-grep -r "from ['\"]@caretaker\/" .
+# Check for @groundkeeper/ scoped imports (might reference old exports)
+grep -r "from ['\"]@groundkeeper\/" .
 # Result: No matches (safe to delete)
 ```
 
@@ -268,7 +268,7 @@ No open questions. All investigation complete.
 ## Sources
 
 ### Primary (HIGH confidence)
-- Codebase direct analysis: /Users/home/Documents/GitHub/caretaker/src/ (verified all files)
+- Codebase direct analysis: /Users/home/Documents/GitHub/groundkeeper/src/ (verified all files)
 - Codebase grep analysis: Verified no imports from packages/ to src/
 - Git history: Confirmed legacy system recently updated but isolated
 - package.json: Main entry, bin, scripts all reference dist/cli.js
@@ -301,28 +301,28 @@ No open questions. All investigation complete.
 ## Files Requiring Updates
 
 ### Configuration Files (7 files)
-1. `/Users/home/Documents/GitHub/caretaker/package.json`
+1. `/Users/home/Documents/GitHub/groundkeeper/package.json`
    - Update "main" from "dist/index.js" to "packages/cli/dist/index.js"
    - Update "bin.groundkeeper" from "dist/cli.js" to "packages/cli/dist/index.js"
    - Update "scripts.lint" from "eslint src/**/*.ts" to "eslint packages/**/*.ts"
    - Remove "scripts.build" or update to build packages/
 
-2. `/Users/home/Documents/GitHub/caretaker/tsconfig.json`
+2. `/Users/home/Documents/GitHub/groundkeeper/tsconfig.json`
    - Update "compilerOptions.rootDir" from "./src" to "./packages"
    - Update "include" from ["src/**/*"] to ["packages/**/*"]
 
-3. `/Users/home/Documents/GitHub/caretaker/jest.config.js`
+3. `/Users/home/Documents/GitHub/groundkeeper/jest.config.js`
    - Update "roots" from ['<rootDir>/src'] to ['<rootDir>/packages']
    - Update "collectCoverageFrom" from 'src/**/*.ts' to 'packages/**/*.ts'
 
-4. `/Users/home/Documents/GitHub/caretaker/action.yml`
+4. `/Users/home/Documents/GitHub/groundkeeper/action.yml`
    - Update line 54 from "dist/cli.js" to "packages/cli/dist/index.js"
 
-5. `/Users/home/Documents/GitHub/caretaker/.github/agent.yml`
+5. `/Users/home/Documents/GitHub/groundkeeper/.github/agent.yml`
    - Update scope.include from "- src/**" to reference new structure
    - Update scope.exclude from "- dist/**" if needed
 
-6. `/Users/home/Documents/GitHub/caretaker/.github/workflows/ci.yml`
+6. `/Users/home/Documents/GitHub/groundkeeper/.github/workflows/ci.yml`
    - Update "dist/cli.js" references to "packages/cli/dist/index.js"
 
 7. Create `.eslintrc.*` if needed
@@ -330,18 +330,18 @@ No open questions. All investigation complete.
    - May need to create for packages/ structure
 
 ### Documentation Files (2 files)
-1. `/Users/home/Documents/GitHub/caretaker/README.md`
+1. `/Users/home/Documents/GitHub/groundkeeper/README.md`
    - Update development section examples
    - Update scope examples from "src/**" to new structure
 
-2. `/Users/home/Documents/GitHub/caretaker/CONTRIBUTING.md`
+2. `/Users/home/Documents/GitHub/groundkeeper/CONTRIBUTING.md`
    - Complete rewrite of "Project Structure" section
    - Update all examples from src/ to packages/
    - Update build and test instructions
 
 ### Directories to Delete (2 directories)
-1. `/Users/home/Documents/GitHub/caretaker/src/` - Legacy source code
-2. `/Users/home/Documents/GitHub/caretaker/dist/` - Compiled legacy code (if exists and tracked)
+1. `/Users/home/Documents/GitHub/groundkeeper/src/` - Legacy source code
+2. `/Users/home/Documents/GitHub/groundkeeper/dist/` - Compiled legacy code (if exists and tracked)
 
 ## Dependency Graph (Legacy src/ only)
 
