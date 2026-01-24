@@ -35,7 +35,7 @@ npm install -g groundkeeper
 
 ### As a GitHub Action
 
-Add to your workflow file (the filename is flexible; this repo uses `.github/workflows/groundkeeper.yml`):
+Add to your workflow file (e.g., `.github/workflows/groundkeeper.yml`):
 
 ```yaml
 name: Repository Maintenance
