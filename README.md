@@ -1,66 +1,13 @@
 # Groundkeeper
 
-Groundkeeper is a deterministic, YAML-driven repository maintenance agent that runs primarily in GitHub Actions. It is designed to be safe, reviewable, and boring: every output is structured, validated, and generated under strict budgets and scope rules.
+A deterministic, YAML-driven repository maintenance agent that runs as a GitHub Action. Safe, reviewable, and boring: every change is structured, validated, and generated under strict budgets and scope rules.
 
-## Philosophy & Safety
+## Quick Start (GitHub Action)
 
-- **YAML is the source of truth** — `.github/agent.yml` defines scope, budgets, and runtime settings.
-- **Report-only by default** — publishing is opt-in and gated by config.
-- **Deterministic stages** — fixed stages with schema-validated I/O.
-- **No hidden automation** — no auto-merge, no background services.
-- **Scoped execution** — out-of-scope changes are rejected before LLM calls.
-
-## Features
-
-- **Schema-validated configuration** via `packages/schemas/agent.schema.json`
-- **Strict stage boundaries**: Preflight → Analysis → Plan → Patch → Verify → Publish
-- **Prompt templates** per stage in `prompts/`
-- **CLI + GitHub Action** wrapper for consistent automation
-
-## Repository Layout
-
-- `packages/cli` — CLI entrypoint and command handling
-- `packages/core` — stage runner, config validation, scope, and budgets
-- `packages/runtimes` — LLM runtime adapters (OpenAI, Copilot)
-- `packages/schemas` — agent config schema and stage I/O schemas
-- `prompts/` — stage prompt templates (analysis, plan, patch, verify, publish)
-
-## Installation
-
-### As a CLI tool
-
-```bash
-npm install -g groundkeeper
-```
-
-### As a GitHub Action
-
-Add to your workflow file (e.g., `.github/workflows/groundkeeper.yml`):
+1. **Create `.github/agent.yml`** in your repository:
 
 ```yaml
-name: Repository Maintenance
-on:
-  schedule:
-    - cron: '0 0 * * 0'  # Weekly on Sunday
-  workflow_dispatch:
-
-jobs:
-  maintenance:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Run Groundkeeper
-        uses: efremidze/groundkeeper@v1
-        with:
-          config: .github/agent.yml
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-```
-
-## Quick Start
-
-1. **Create `.github/agent.yml`**:
-
-```yaml
-$schema: ../packages/schemas/agent.schema.json
+$schema: https://raw.githubusercontent.com/efremidze/groundkeeper/main/packages/schemas/agent.schema.json
 version: '1.0'
 mode: report-only
 
@@ -72,6 +19,7 @@ scope:
   exclude:
     - node_modules/**
     - dist/**
+    - .git/**
 
 budgets:
   maxFiles: 100
@@ -92,150 +40,209 @@ publish:
   enabled: false
 ```
 
-2. **Run Groundkeeper**:
+2. **Create `.github/workflows/groundkeeper.yml`**:
 
-```bash
-groundkeeper run --config .github/agent.yml
+```yaml
+name: Repository Maintenance
+
+on:
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly on Sunday
+  workflow_dispatch:
+
+jobs:
+  groundkeeper:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Groundkeeper
+        uses: efremidze/groundkeeper@v1
+        with:
+          config: .github/agent.yml
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-## Usage
+3. **Done!** Groundkeeper will run on schedule or when manually triggered. Reports are saved to `.groundkeeper/report.md`.
+
+## Configuration
+
+The `.github/agent.yml` file defines how Groundkeeper analyzes your repository.
+
+### Configuration Schema
+
+```yaml
+version: '1.0'                 # Configuration version
+
+mode: report-only              # Safety mode (always report-only in v1)
+
+scope:
+  include: [string]            # Paths to analyze (glob patterns)
+  exclude: [string]            # Paths to skip
+
+budgets:
+  maxFiles: number             # Max files to analyze
+  maxDiffLines: number         # Max diff lines in patches
+  maxTokens: number            # Max LLM tokens per stage
+
+rules:
+  allow: [string]              # Allowed change types
+  deny: [string]               # Denied change types
+
+runtime:
+  provider: openai | copilot   # LLM provider
+
+publish:
+  enabled: boolean             # Create PR/issue with findings (opt-in)
+  target: pr | issue           # Publish target
+```
+
+### Stages
+
+Groundkeeper executes a deterministic pipeline:
+
+| Stage | Description | LLM |
+|-------|-------------|-----|
+| **Preflight** | Validate repo and scope | No |
+| **Analysis** | Identify maintenance items | Yes |
+| **Plan** | Create action plan | Yes |
+| **Patch** | Generate diffs (report-only) | Yes |
+| **Verify** | Run checks and validate | Yes |
+| **Publish** | Generate PR/issue content | Yes |
+
+## Safety & Design
+
+- **YAML is the spec** — `.github/agent.yml` defines all behavior
+- **Report-only by default** — no changes without explicit `publish.enabled: true`
+- **Deterministic output** — same config + repo = same results
+- **Hard budgets** — scoped execution before LLM calls
+- **Structured validation** — all LLM outputs validated against schemas
+- **No auto-merge** — all PRs require manual review
+
+## CLI Usage (Local Testing)
+
+For local development or testing:
+
+```bash
+# Install locally
+npm install -g groundkeeper
+
+# Run against your repository
+groundkeeper run --config .github/agent.yml
+
+# Check the report
+cat .groundkeeper/report.md
+```
 
 ### CLI Commands
-
-#### `groundkeeper run`
-
-Run the deterministic stage pipeline:
 
 ```bash
 groundkeeper run [options]
 
 Options:
-  -c, --config <path>      Path to configuration file (default: ".github/agent.yml")
+  -c, --config <path>      Path to agent.yml (default: .github/agent.yml)
   -d, --directory <path>   Working directory (default: current directory)
 ```
 
-## Configuration
-
-The configuration file is validated against `packages/schemas/agent.schema.json`. Groundkeeper reads `.github/agent.yml` as the source of truth by default.
-
-### Schema
-
-```yaml
-version: string                # Configuration version (required)
-mode: report-only              # Safety mode
-
-scope:                          # Allowed repo paths
-  include: [string]
-  exclude: [string]
-
-budgets:                        # Hard limits before LLM calls
-  maxFiles: number
-  maxDiffLines: number
-  maxTokens: number
-
-rules:                          # Allowed/denied rule categories
-  allow: [string]
-  deny: [string]
-
-runtime:                        # LLM runtime selection
-  provider: openai | copilot
-
-publish:                        # Publishing behavior (opt-in)
-  enabled: boolean
-  target: pr | issue
-```
-
-## Stages
-
-Groundkeeper executes fixed stages with schema-validated inputs/outputs:
-
-1. **Preflight** — deterministic repo metadata and validation (no LLM)
-2. **Analysis** — read-only analysis (LLM)
-3. **Plan** — plan only (LLM)
-4. **Patch** — diff-only output (LLM)
-5. **Verify** — runner executes checks; LLM interprets results
-6. **Publish** — report content for PR/issue (LLM), published by CLI if enabled
-
-## Core Principles
-
-### YAML is the Spec
-
-All behavior is defined in `.github/agent.yml`. This makes the agent's behavior explicit and version-controlled.
-
-### Read-only by Default
-
-Groundkeeper will not publish changes unless `publish.enabled` is explicitly set to `true`.
-
-### Deterministic Output
-
-Given the same repository state and configuration, Groundkeeper produces the same structured outputs.
-
-### No Direct Commits
-
-Groundkeeper does not commit changes directly. Publishing is handled by the CLI and Action with explicit configuration.
-
-### No Auto-merge
-
-Even when publishing, Groundkeeper never auto-merges.
-
 ## Examples
 
-### Generate a maintenance report
-
-```bash
-groundkeeper run --config .github/agent.yml
-cat .groundkeeper/report.md
-```
-
-### Run in CI/CD
+### Minimal Configuration (Report Only)
 
 ```yaml
-# .github/workflows/groundkeeper.yml
-name: Weekly Maintenance
-on:
-  schedule:
-    - cron: '0 0 * * 0'
+version: '1.0'
+mode: report-only
 
-jobs:
-  groundkeeper:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: efremidze/groundkeeper@v1
-        with:
-          config: .github/agent.yml
+scope:
+  include: ['**']
+  exclude: ['node_modules/**', 'dist/**']
+
+budgets:
+  maxFiles: 50
+  maxDiffLines: 500
+  maxTokens: 5000
+
+runtime:
+  provider: openai
+
+publish:
+  enabled: false
 ```
 
-## Development
+### Advanced Configuration
 
-### Setup
+```yaml
+version: '1.0'
+mode: report-only
 
-```bash
-git clone https://github.com/efremidze/Groundkeeper.git
-cd Groundkeeper
-npm install
+scope:
+  include:
+    - src/**
+    - tests/**
+    - docs/**
+    - README.md
+    - package.json
+  exclude:
+    - node_modules/**
+    - dist/**
+    - coverage/**
+    - .git/**
+
+budgets:
+  maxFiles: 100
+  maxDiffLines: 1000
+  maxTokens: 15000
+
+rules:
+  allow:
+    - documentation
+    - formatting
+    - tests
+  deny:
+    - breaking-changes
+    - dependency-upgrades
+
+runtime:
+  provider: openai
+  # Optional: copilot for GitHub Copilot SDK
+
+publish:
+  enabled: false  # Set to true to enable PR creation
+  target: pr      # or 'issue'
 ```
 
-### Build
+## Inputs & Outputs
 
-```bash
-npm run build
-```
+### GitHub Action Inputs
 
-### Run locally
+| Input | Description | Required | Default |
+|-------|-------------|----------|---------|
+| `config` | Path to `.github/agent.yml` | No | `.github/agent.yml` |
+| `github-token` | GitHub API token | No | `${{ github.token }}` |
+| `working-directory` | Working directory for the action | No | `.` |
 
-```bash
-npm start
-```
+### Outputs
 
-### Test
+| Output | Description |
+|--------|-------------|
+| `report-path` | Path to generated report (e.g., `.groundkeeper/report.md`) |
 
-```bash
-npm test
-```
+### Generated Files
 
-## Contributing
+After running, Groundkeeper creates:
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+- `.groundkeeper/report.md` — Human-readable analysis report
+- `.groundkeeper/analysis.json` — Structured analysis results
+- `.groundkeeper/plan.json` — Proposed changes plan
+- `.groundkeeper/patch.json` — Generated patches (report-only mode)
+
+## For Contributors & Maintainers
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, architecture overview, and internal design principles.
 
 ## License
 
