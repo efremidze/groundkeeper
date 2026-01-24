@@ -24,7 +24,7 @@ jobs:
     - name: Build
       run: npm run build
     
-    - name: Test CLI
+    - name: CLI smoke test
       run: |
         node dist/cli/src/index.js --version
         node dist/cli/src/index.js --help
