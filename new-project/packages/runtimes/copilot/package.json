@@ -1,0 +1,20 @@
+{
+  "name": "@groundkeeper/runtime-copilot",
+  "version": "0.1.0",
+  "description": "GitHub Copilot SDK runtime adapter for groundkeeper",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "copilot",
+    "runtime"
+  ],
+  "license": "MIT"
+}

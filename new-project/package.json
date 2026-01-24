@@ -1,0 +1,31 @@
+{
+  "name": "groundkeeper",
+  "version": "0.1.0",
+  "description": "A deterministic, YAML-driven repository maintenance agent",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "packages/runtimes/*"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "keywords": [
+    "maintenance",
+    "automation",
+    "github-actions",
+    "repository",
+    "agent"
+  ],
+  "author": "Lasha Efremidze",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/efremidze/groundkeeper2.git"
+  }
+}

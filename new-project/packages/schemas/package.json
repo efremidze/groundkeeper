@@ -1,0 +1,19 @@
+{
+  "name": "@groundkeeper/schemas",
+  "version": "0.1.0",
+  "description": "JSON schemas for groundkeeper stages",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "schemas",
+    "validation"
+  ],
+  "license": "MIT"
+}
