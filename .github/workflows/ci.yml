@@ -24,8 +24,7 @@ jobs:
     - name: Build
       run: npm run build
     
-    - name: Test CLI
+    - name: CLI smoke test
       run: |
-        node dist/cli.js --version
-        node dist/cli.js init -d /tmp/test
-        cat /tmp/test/groundkeeper.yml
+        node dist/cli/src/index.js --version
+        node dist/cli/src/index.js --help

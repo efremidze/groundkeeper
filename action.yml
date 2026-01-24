@@ -51,8 +51,8 @@ runs:
       run: |
         cd "${{ inputs.working-directory }}"
         
-        if [ -f "${{ github.action_path }}/dist/cli.js" ]; then
-          node "${{ github.action_path }}/dist/cli.js" run --config "${{ inputs.config }}"
+        if [ -f "${{ github.action_path }}/dist/cli/src/index.js" ]; then
+          node "${{ github.action_path }}/dist/cli/src/index.js" run --config "${{ inputs.config }}"
         else
           groundkeeper run --config "${{ inputs.config }}"
         fi

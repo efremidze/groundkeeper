@@ -2,15 +2,15 @@
   "name": "groundkeeper",
   "version": "1.0.0",
   "description": "GitHub Actions repository maintenance tool",
-  "main": "dist/index.js",
+  "main": "dist/cli/src/index.js",
   "bin": {
-    "groundkeeper": "dist/cli.js"
+    "groundkeeper": "dist/cli/src/index.js"
   },
   "scripts": {
     "build": "tsc",
-    "start": "node dist/cli.js",
+    "start": "node dist/cli/src/index.js",
     "test": "jest",
-    "lint": "eslint src/**/*.ts",
+    "lint": "eslint packages/**/*.ts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -23,6 +23,7 @@
   "license": "MIT",
   "files": [
     "dist",
+    "prompts",
     "action.yml"
   ],
   "dependencies": {

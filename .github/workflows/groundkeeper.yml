@@ -1,14 +1,8 @@
 name: Groundkeeper
 
 on:
-  schedule:
-    # Run weekly on Sunday at midnight UTC
-    - cron: '0 0 * * 0'
+  # Disabled all automatic triggers; leave manual dispatch only if needed.
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'groundkeeper.yml'
-      - '.github/workflows/groundkeeper.yml'
 
 jobs:
   maintenance:
@@ -17,6 +11,8 @@ jobs:
     
     permissions:
       contents: read
+      pull-requests: write
+      issues: write
     
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +20,7 @@ jobs:
       - name: Run Groundkeeper
         uses: ./
         with:
-          config: groundkeeper.yml
+          config: .github/agent.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Comment Report on PR
