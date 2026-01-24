@@ -2,15 +2,15 @@
   "name": "groundkeeper",
   "version": "1.0.0",
   "description": "GitHub Actions repository maintenance tool",
-  "main": "dist/index.js",
+  "main": "packages/cli/dist/index.js",
   "bin": {
-    "groundkeeper": "dist/cli.js"
+    "groundkeeper": "packages/cli/dist/index.js"
   },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/cli.js",
+    "build": "tsc --build",
+    "start": "node packages/cli/dist/index.js",
     "test": "jest",
-    "lint": "eslint src/**/*.ts",
+    "lint": "eslint packages/**/*.ts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -22,7 +22,9 @@
   "author": "Lasha Efremidze",
   "license": "MIT",
   "files": [
-    "dist",
+    "packages/*/dist",
+    "packages/*/src",
+    "prompts",
     "action.yml"
   ],
   "dependencies": {
