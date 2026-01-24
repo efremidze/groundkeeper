@@ -35,7 +35,7 @@ npm install -g groundkeeper
 
 ### As a GitHub Action
 
-Add to your workflow file (e.g., `.github/workflows/maintenance.yml`):
+Add to your workflow file (e.g., `.github/workflows/groundkeeper.yml`):
 
 ```yaml
 name: Repository Maintenance
@@ -116,7 +116,7 @@ Options:
 
 ## Configuration
 
-The configuration file is validated against `packages/schemas/agent.schema.json`.
+The configuration file is validated against `packages/schemas/agent.schema.json`. Groundkeeper reads `.github/agent.yml` as the source of truth by default.
 
 ### Schema
 
@@ -190,7 +190,7 @@ cat .groundkeeper/report.md
 ### Run in CI/CD
 
 ```yaml
-# .github/workflows/maintenance.yml
+# .github/workflows/groundkeeper.yml
 name: Weekly Maintenance
 on:
   schedule:

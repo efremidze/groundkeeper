@@ -75,7 +75,7 @@ publish:
 
 ## GitHub Action Usage
 
-Add to `.github/workflows/maintenance.yml`:
+Add to `.github/workflows/groundkeeper.yml`:
 
 ```yaml
 name: Repository Maintenance
