@@ -44,10 +44,10 @@ Plans:
   2. package.json scripts reference only packages/ code
   3. tsconfig.json excludes src/ and targets packages/ only
   4. action.yml uses only new stage system (verify no legacy references)
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: TBD
+- [ ] 02-01-PLAN.md — Update package.json, tsconfig.json, and action.yml for packages/ architecture
 
 ### Phase 3: Update Documentation
 **Goal**: Documentation accurately describes current architecture
