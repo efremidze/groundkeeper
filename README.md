@@ -17,6 +17,14 @@ Groundkeeper is a deterministic, YAML-driven repository maintenance agent that r
 - **Prompt templates** per stage in `prompts/`
 - **CLI + GitHub Action** wrapper for consistent automation
 
+## Repository Layout
+
+- `packages/cli` — CLI entrypoint and command handling
+- `packages/core` — stage runner, config validation, scope, and budgets
+- `packages/runtimes` — LLM runtime adapters (OpenAI, Copilot)
+- `packages/schemas` — agent config schema and stage I/O schemas
+- `prompts/` — stage prompt templates (analysis, plan, patch, verify, publish)
+
 ## Installation
 
 ### As a CLI tool
@@ -27,7 +35,7 @@ npm install -g groundkeeper
 
 ### As a GitHub Action
 
-Add to your workflow file (e.g., `.github/workflows/groundkeeper.yml`):
+Add to your workflow file (e.g., `.github/workflows/maintenance.yml`):
 
 ```yaml
 name: Repository Maintenance
@@ -40,19 +48,11 @@ jobs:
   maintenance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
       - name: Run Groundkeeper
         uses: efremidze/groundkeeper@v1
         with:
           config: .github/agent.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      
-      - name: Upload Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: groundkeeper-report
-          path: .groundkeeper/
 ```
 
 ## Quick Start
@@ -116,6 +116,8 @@ Options:
 
 ## Configuration
 
+The configuration file is validated against `packages/schemas/agent.schema.json`.
+
 ### Schema
 
 ```yaml
@@ -147,7 +149,7 @@ publish:                        # Publishing behavior (opt-in)
 
 Groundkeeper executes fixed stages with schema-validated inputs/outputs:
 
-1. **Preflight** — deterministic repo facts and validation (no LLM)
+1. **Preflight** — deterministic repo metadata and validation (no LLM)
 2. **Analysis** — read-only analysis (LLM)
 3. **Plan** — plan only (LLM)
 4. **Patch** — diff-only output (LLM)
@@ -156,7 +158,7 @@ Groundkeeper executes fixed stages with schema-validated inputs/outputs:
 
 ## Core Principles
 
-### YAML is the Contract
+### YAML is the Spec
 
 All behavior is defined in `.github/agent.yml`. This makes the agent's behavior explicit and version-controlled.
 
@@ -198,7 +200,6 @@ jobs:
   groundkeeper:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: efremidze/groundkeeper@v1
         with:
           config: .github/agent.yml
