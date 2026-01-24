@@ -9,13 +9,13 @@ Requirements for codebase consolidation. Remove legacy phase system, unify aroun
 
 ### Code Removal
 
-- [ ] **REM-01**: Remove `src/phases/` directory (ScanPhase, AnalyzePhase, PlanPhase, ProposePhase, ActPhase, Phase base class, index.ts)
-- [ ] **REM-02**: Remove `src/groundkeeper.ts` (legacy orchestrator)
-- [ ] **REM-03**: Remove `src/cli.ts` (legacy CLI commands: init, scan, analyze, run)
-- [ ] **REM-04**: Remove `src/types.ts` (legacy type definitions)
-- [ ] **REM-05**: Remove `src/config.ts` (legacy config loader)
-- [ ] **REM-06**: Remove `src/__tests__/` (legacy tests: cli.test.ts, config.test.ts, groundkeeper.test.ts)
-- [ ] **REM-07**: Remove `src/index.ts` (legacy barrel export)
+- [x] **REM-01**: Remove `src/phases/` directory (ScanPhase, AnalyzePhase, PlanPhase, ProposePhase, ActPhase, Phase base class, index.ts)
+- [x] **REM-02**: Remove `src/groundkeeper.ts` (legacy orchestrator)
+- [x] **REM-03**: Remove `src/cli.ts` (legacy CLI commands: init, scan, analyze, run)
+- [x] **REM-04**: Remove `src/types.ts` (legacy type definitions)
+- [x] **REM-05**: Remove `src/config.ts` (legacy config loader)
+- [x] **REM-06**: Remove `src/__tests__/` (legacy tests: cli.test.ts, config.test.ts, groundkeeper.test.ts)
+- [x] **REM-07**: Remove `src/index.ts` (legacy barrel export)
 
 ### Configuration
 
@@ -65,13 +65,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| REM-01 | Phase 1 | Pending |
-| REM-02 | Phase 1 | Pending |
-| REM-03 | Phase 1 | Pending |
-| REM-04 | Phase 1 | Pending |
-| REM-05 | Phase 1 | Pending |
-| REM-06 | Phase 1 | Pending |
-| REM-07 | Phase 1 | Pending |
+| REM-01 | Phase 1 | Complete |
+| REM-02 | Phase 1 | Complete |
+| REM-03 | Phase 1 | Complete |
+| REM-04 | Phase 1 | Complete |
+| REM-05 | Phase 1 | Complete |
+| REM-06 | Phase 1 | Complete |
+| REM-07 | Phase 1 | Complete |
 | CFG-01 | Phase 2 | Pending |
 | CFG-02 | Phase 2 | Pending |
 | CFG-03 | Phase 2 | Pending |

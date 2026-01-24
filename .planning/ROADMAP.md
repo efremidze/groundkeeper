@@ -12,7 +12,7 @@ Consolidate codebase by removing legacy phase system (src/) and unifying around 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Remove Legacy Code** - Delete all legacy phase system files
+- [x] **Phase 1: Remove Legacy Code** - Delete all legacy phase system files
 - [ ] **Phase 2: Update Configuration** - Align config files with new architecture
 - [ ] **Phase 3: Update Documentation** - Document actual architecture
 
@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 01-01-PLAN.md — Delete legacy src/ directory (all 7 requirements)
+- [x] 01-01-PLAN.md — Delete legacy src/ directory (all 7 requirements)
 
 ### Phase 2: Update Configuration
 **Goal**: Configuration files reference only new stage architecture
@@ -69,6 +69,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Remove Legacy Code | 0/1 | Planned | - |
+| 1. Remove Legacy Code | 1/1 | Complete | 2026-01-23 |
 | 2. Update Configuration | 0/1 | Not started | - |
 | 3. Update Documentation | 0/1 | Not started | - |
