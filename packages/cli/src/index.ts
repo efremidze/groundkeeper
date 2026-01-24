@@ -15,9 +15,9 @@ import {
   StageDefinition,
   StageResult,
   RepoFacts,
+  AgentConfig,
 } from '../../core/src/index';
 import { createOpenAiRuntime } from '../../runtimes/openai/src/index';
-import { createCopilotRuntime } from '../../runtimes/copilot/src/index';
 
 type LlmMessage = {
   role: 'system' | 'user';
@@ -57,8 +57,8 @@ const ensureOutputDirectory = (workingDirectory: string): string => {
 const writeReport = (
   outputDir: string,
   configPath: string,
-  config: Record<string, unknown>,
-  repoFacts: Record<string, unknown>,
+  config: AgentConfig,
+  repoFacts: RepoFacts,
   stageResults: Array<StageResult<unknown>>,
 ): string => {
   const reportLines = [
@@ -119,7 +119,7 @@ const resolveSchemaContent = (schemaPath: string): string => {
   return fs.readFileSync(schemaPath, 'utf8');
 };
 
-const createRuntime = (provider?: string): LlmRuntime | null => {
+const createRuntime = async (provider?: string): Promise<LlmRuntime | null> => {
   if (!provider) {
     return null;
   }
@@ -143,6 +143,8 @@ const createRuntime = (provider?: string): LlmRuntime | null => {
       return null;
     }
 
+    // Dynamic import to avoid loading ESM-only @github/copilot-sdk at startup
+    const { createCopilotRuntime } = await import('../../runtimes/copilot/src/index');
     return createCopilotRuntime({ model });
   }
 
@@ -170,12 +172,12 @@ const runLlmStage = async (options: {
   return options.runtime.generateJson(messages);
 };
 
-const buildStages = (
+const buildStages = async (
   workingDirectory: string,
   repoFacts: RepoFacts,
   runtimeProvider?: string,
-): Array<StageDefinition<unknown, unknown>> => {
-  const stageRuntime = createRuntime(runtimeProvider);
+): Promise<Array<StageDefinition<unknown, unknown>>> => {
+  const stageRuntime = await createRuntime(runtimeProvider);
   const systemPrompt = loadPromptTemplate(resolvePromptPath('system.md'));
 
   return [
@@ -322,7 +324,7 @@ program
     }
 
     const outputDir = ensureOutputDirectory(workingDirectory);
-    const stages = buildStages(workingDirectory, repoFacts, config.runtime?.provider);
+    const stages = await buildStages(workingDirectory, repoFacts, config.runtime?.provider);
     const stageResults = await runStages(
       stages,
       {
