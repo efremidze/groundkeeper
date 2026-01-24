@@ -57,10 +57,10 @@ Plans:
   1. README documents 6-stage pipeline and packages/ structure
   2. CONCEPT.md aligns with implementation (or divergences documented)
   3. No docs/ references to legacy phase system remain
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 03-01: TBD
+- [ ] 03-01-PLAN.md — Align README and docs with stage architecture
 
 ## Progress
 
