@@ -59,6 +59,12 @@ None yet.
 
 - @github/copilot-sdk ESM/CJS compatibility: Package is ESM-only, requiring dynamic import workaround. May need SDK update or ESM migration for full copilot runtime support.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 001 | update github actions workflows based on recent changes and see if they are still necessary | 2026-01-24 | 432e2a5 | [001-update-github-actions-workflows-based-on](./quick/001-update-github-actions-workflows-based-on/) |
+
 ## Session Continuity
 
 Last session: 2026-01-24T08:01:10Z — Completed quick task 001-update-github-actions-workflows-based-on
