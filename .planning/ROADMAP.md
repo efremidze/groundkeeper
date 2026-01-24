@@ -30,10 +30,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. src/config.ts no longer exists
   6. src/__tests__/ directory no longer exists
   7. src/index.ts no longer exists
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 01-01: TBD
+- [ ] 01-01-PLAN.md — Delete legacy src/ directory (all 7 requirements)
 
 ### Phase 2: Update Configuration
 **Goal**: Configuration files reference only new stage architecture
@@ -69,6 +69,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Remove Legacy Code | 0/1 | Not started | - |
+| 1. Remove Legacy Code | 0/1 | Planned | - |
 | 2. Update Configuration | 0/1 | Not started | - |
 | 3. Update Documentation | 0/1 | Not started | - |
