@@ -116,7 +116,7 @@ Options:
 
 ## Configuration
 
-The configuration file is validated against `packages/schemas/agent.schema.json`. Groundkeeper reads `.github/agent.yml` as the source of truth; other example configs (like the legacy `groundkeeper.yml` at the repo root) are not used by the CLI or Action.
+The configuration file is validated against `packages/schemas/agent.schema.json`. Groundkeeper reads `.github/agent.yml` as the source of truth by default; the root `groundkeeper.yml` is an example config and only used if you pass it explicitly with `--config`.
 
 ### Schema
 
