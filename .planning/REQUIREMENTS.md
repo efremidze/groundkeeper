@@ -26,9 +26,9 @@ Requirements for codebase consolidation. Remove legacy phase system, unify aroun
 
 ### Documentation
 
-- [ ] **DOC-01**: Update README to document actual architecture (6-stage pipeline, packages structure)
-- [ ] **DOC-02**: Update CONCEPT.md if it diverges from implementation
-- [ ] **DOC-03**: Remove or update any references to legacy phases in docs/
+- [x] **DOC-01**: Update README to document actual architecture (6-stage pipeline, packages structure)
+- [x] **DOC-02**: Update CONCEPT.md if it diverges from implementation
+- [x] **DOC-03**: Remove or update any references to legacy phases in docs/
 
 ## v2 Requirements
 
@@ -76,9 +76,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CFG-02 | Phase 2 | Pending |
 | CFG-03 | Phase 2 | Pending |
 | CFG-04 | Phase 2 | Pending |
-| DOC-01 | Phase 3 | Pending |
-| DOC-02 | Phase 3 | Pending |
-| DOC-03 | Phase 3 | Pending |
+| DOC-01 | Phase 3 | Complete |
+| DOC-02 | Phase 3 | Complete |
+| DOC-03 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 14 total
