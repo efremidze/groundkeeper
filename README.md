@@ -1,4 +1,4 @@
-# Groundkeeper
+# groundkeeper
 
 A deterministic, YAML-driven repository maintenance agent that runs as a GitHub Action. Safe, reviewable, and boring: every change is structured, validated, and generated under strict budgets and scope rules.
 
