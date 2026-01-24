@@ -38,7 +38,7 @@ groundkeeper run --config .github/agent.yml --directory .
 
 ## Configuration File
 
-Create `.github/agent.yml` in your repository root and validate it against `packages/schemas/agent.schema.json`:
+Create `.github/agent.yml` in your repository root and validate it against `packages/schemas/agent.schema.json`. This file is the source of truth for the CLI and Action (other example configs like a root `groundkeeper.yml` are not used):
 
 ```yaml
 $schema: ../packages/schemas/agent.schema.json
@@ -75,7 +75,7 @@ publish:
 
 ## GitHub Action Usage
 
-Add to `.github/workflows/maintenance.yml`:
+Add to `.github/workflows/groundkeeper.yml` (the filename is flexible; this is the convention used in this repo):
 
 ```yaml
 name: Repository Maintenance
