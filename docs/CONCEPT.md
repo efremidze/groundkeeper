@@ -1,45 +1,145 @@
-# Groundkeeper Concept
+You are implementing an open-source Node.js project called `groundkeeper`.
 
-Groundkeeper is a deterministic, YAML-driven repository maintenance agent designed for safe, reviewable runs in GitHub workflows.
+The project goal:
+- Provide a deterministic, YAML-driven repository maintenance agent
+- Run primarily via GitHub Actions
+- Follow a multi-stage agent workflow (analysis → plan → patch → verify → publish)
+- Be engine-agnostic by default
+- Optionally support GitHub Copilot SDK as a pluggable runtime
 
-## Core Ideas
+You MUST prioritize safety, determinism, and reviewability over automation.
 
-- **YAML is the source of truth**: `.github/agent.yml` defines scope, budgets, runtime, and publish behavior.
-- **Schema-validated boundaries**: Inputs and outputs are JSON validated by `packages/schemas/agent.schema.json` and stage schemas.
-- **Runner, not a service**: The CLI drives execution; the workflow wraps the CLI.
-- **No hidden access**: The runner only talks to configured LLM runtimes.
+---
 
-## Execution Model
+ARCHITECTURE REQUIREMENTS
 
-- CLI-first: `groundkeeper run --config .github/agent.yml`.
-- Workflow wrapper: GitHub workflow calls the CLI with the same config file.
-- Stage runner: fixed order with per-stage prompts from `prompts/` and JSON schemas.
+1. Core concepts
+- The YAML config (`.github/agent.yml`) is the source of truth
+- The agent is a runner, not a SaaS
+- No arbitrary network access. The agent may only communicate with explicitly configured LLM runtimes via the runner.
+- No direct GitHub API calls from the LLM
+- LLM outputs MUST be structured JSON validated by schemas
 
-## Stages (Fixed Order)
+2. Execution model
+- CLI-first (`groundkeeper run`)
+- GitHub Action wraps the CLI
+- Runner orchestrates stages deterministically
+- Each stage has its own prompt template and JSON schema
 
-1. **Preflight** — gathers repo metadata and validates scope and budgets.
-2. **Analysis** — read-only review of repo context.
-3. **Plan** — outlines the plan only, no code output.
-4. **Patch** — produces unified diffs only.
-5. **Verify** — runs checks and interprets results.
-6. **Publish** — drafts PR or issue content when publish is enabled.
+3. Stages (fixed order)
+- Preflight (deterministic, no LLM)
+- Analysis (LLM, read-only)
+- Plan (LLM, no code)
+- Patch (LLM, unified diff only)
+- Verify (runner executes tests/lint; LLM interprets results)
+- Publish (LLM generates PR/issue content only)
 
-## Repository Layout
+4. Safety defaults
+- Default mode: report-only
+- PR creation requires explicit config
+- Autofix is NOT supported in v1
+- Hard budgets on files, diff size, tokens
+- Out-of-scope changes abort execution
 
-- `packages/cli` — CLI entrypoint and command handling
-- `packages/core` — stage runner, config loading, scope, budgets
-- `packages/runtimes` — OpenAI and Copilot adapters
-- `packages/schemas` — agent config schema and stage I/O schemas
-- `prompts/` — stage prompt templates
+---
 
-## Safety Defaults
+REPO STRUCTURE (CREATE THIS)
 
-- Default mode is report-only.
-- Publish requires explicit opt-in in `.github/agent.yml`.
-- Scope and budget checks happen before any LLM call.
+groundkeeper/
+├─ packages/
+│  ├─ cli/                # Node CLI
+│  ├─ core/               # orchestration + validation
+│  ├─ runtimes/
+│  │  ├─ openai/          # default LLM runtime
+│  │  └─ copilot/         # optional Copilot SDK runtime
+│  └─ schemas/            # JSON schemas per stage
+├─ prompts/
+│  ├─ system.md
+│  ├─ analysis.md
+│  ├─ plan.md
+│  ├─ patch.md
+│  ├─ verify.md
+│  └─ publish.md
+├─ examples/
+│  └─ node/
+│     └─ agent.yml
+├─ .github/
+│  └─ workflows/
+│     └─ agent.yml
+├─ README.md
+└─ package.json
 
-## Out of Scope
+---
+
+IMPLEMENTATION TASKS (DO IN ORDER)
+
+1. Define the `agent.yml` schema
+- versioned
+- explicit scope, budgets, rules, mode
+- validated at runtime
+- reject unknown fields
+
+2. Implement the CLI
+- `groundkeeper run --config <path>`
+- detect npm / pnpm / yarn
+- collect repo facts (Node version, scripts, tooling)
+- enforce scope + budgets BEFORE LLM calls
+
+3. Implement the stage runner
+- each stage is isolated
+- input/output logged
+- JSON schema validation required at every boundary
+- failures halt downstream stages
+
+4. Implement prompt composition
+- system prompt is always injected
+- stage prompt + schema + scoped context
+- never concatenate free-form text
+
+5. Implement OpenAI runtime
+- minimal adapter
+- no agent autonomy
+- strict response parsing
+
+6. Implement Copilot SDK runtime (optional backend)
+- feature-flagged
+- same input/output contracts as OpenAI runtime
+- no Copilot-specific logic in core
+
+7. Implement GitHub Action
+- installs CLI
+- runs `groundkeeper run`
+- publishes PR or issue via CLI (not LLM)
+
+---
+
+NON-GOALS (DO NOT IMPLEMENT)
 
 - SaaS backend
-- Background services
-- Auto-merge or direct commits
+- UI/dashboard
+- cross-repo memory
+- dependency auto-upgrades
+- auto-merge
+- background services
+
+---
+
+DELIVERABLES
+
+- Working CLI
+- Validated schemas
+- Prompt templates committed as files
+- Example Node repo config
+- GitHub Action workflow
+- Clear README explaining philosophy, safety, and usage
+
+---
+
+QUALITY BAR
+
+- Code should look like a serious OSS project
+- Prefer boring, explicit implementations
+- No magic behavior
+- Assume skeptical senior engineers will read this
+
+Begin by scaffolding the repo and implementing the YAML schema + CLI skeleton.
