@@ -41,8 +41,6 @@ coverage/
 
 # Claude Code
 .claude/
-.gsd/
-.opencode/
 .worktrees/
 
 # Secrets
