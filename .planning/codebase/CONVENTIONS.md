@@ -1,155 +1,80 @@
 # Coding Conventions
 
-**Analysis Date:** 2026-01-23
+**Analysis Date:** 2026-02-09
 
 ## Naming Patterns
 
 **Files:**
-- Class files use PascalCase (e.g., `ScanPhase.ts`, `ConfigLoader.ts`, `Groundkeeper.ts`)
-- Utility/module files use camelCase or descriptive names (e.g., `types.ts`, `config.ts`, `cli.ts`)
-- Test files follow pattern: `[name].test.ts` or `[name].spec.ts` (stored in `__tests__` directories)
+- Use lowercase filenames with short nouns/verbs, e.g. `packages/core/src/runner.ts`, `packages/core/src/config.ts`, `packages/runtimes/openai/src/index.ts`
 
 **Functions:**
-- Methods use camelCase (e.g., `executePhases`, `validateConfig`, `scanFiles`)
-- Private methods prefixed with underscore (e.g., `_getRepositoryInfo`, `_scanFiles`, `_collectMetadata`)
-- Abstract methods marked with `abstract` keyword in base classes
+- camelCase for functions and helpers, e.g. `runStages`, `loadAgentConfig`, `collectRepoFacts` in `packages/core/src/runner.ts`, `packages/core/src/config.ts`, `packages/core/src/repo.ts`
 
 **Variables:**
-- Local variables and parameters use camelCase (e.g., `workingDirectory`, `configPath`, `findings`)
-- Constants use UPPER_SNAKE_CASE (e.g., `GIT_REMOTE_URL_PATTERN`, `DEFAULT_CONFIG`)
-- Configuration object names use camelCase (e.g., `context`, `results`, `metadata`)
+- camelCase for locals/params and SCREAMING_SNAKE_CASE for constants, e.g. `workingDirectory` in `packages/cli/src/index.ts`, `DEFAULT_ENDPOINT` in `packages/runtimes/openai/src/index.ts`
 
 **Types:**
-- Interfaces use PascalCase with descriptive names (e.g., `GroundkeeperConfig`, `PhaseResult`, `ScanResult`)
-- All interfaces properly documented with JSDoc
-- Literal types used in union types (e.g., `'create' | 'update' | 'delete'` for Change type)
+- PascalCase for types/interfaces, e.g. `AgentConfig` in `packages/core/src/config.ts`, `StageDefinition` in `packages/core/src/stage.ts`, `RepoFacts` in `packages/core/src/repo.ts`
 
 ## Code Style
 
 **Formatting:**
-- TypeScript is compiled to ES2020 target
-- Module system: CommonJS
-- Strict mode enabled: All TypeScript strict checks enforced
-- Line length: No explicit limit configured, follows readable code practices
-- Indentation: Standard JavaScript conventions observed (2-space indent in config files, standard editor defaults in code)
+- No formatter config detected; code uses 2-space indentation, semicolons, single quotes, and trailing commas in multiline lists/params (see `packages/cli/src/index.ts`, `packages/core/src/runner.ts`, `packages/runtimes/openai/src/index.ts`)
 
 **Linting:**
-- ESLint configured with `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin`
-- ESLint configuration not committed to repo (no `.eslintrc` file)
-- Run linting: `npm run lint` (targets `src/**/*.ts`)
-- No Prettier configuration found; formatting handled by editor defaults or developer preference
+- ESLint runs via `npm run lint` in `package.json` and relies on `@typescript-eslint/*` deps in `package.json`; no `.eslintrc*` or `eslint.config.*` present
 
 ## Import Organization
 
 **Order:**
-1. Node.js built-in modules (e.g., `import * as fs from 'fs'`, `import * as path from 'path'`)
-2. External dependencies (e.g., `import { Command } from 'commander'`, `import * as yaml from 'js-yaml'`)
-3. Internal project modules (e.g., `import { Phase } from './Phase'`, `import { GroundkeeperContext } from '../types'`)
+1. External packages (e.g. `commander`) in `packages/cli/src/index.ts`
+2. Node built-ins (`fs`, `path`) in `packages/cli/src/index.ts` and `packages/core/src/runner.ts`
+3. Local relative imports in `packages/cli/src/index.ts` and `packages/core/src/runner.ts`
 
 **Path Aliases:**
-- No path aliases configured; uses relative paths throughout
-- Relative paths use dot notation (e.g., `'./phases'`, `'../types'`, `'../../dist/cli.js'`)
+- None detected; imports are relative and `tsconfig.json` has no `paths` mapping
 
 ## Error Handling
 
 **Patterns:**
-- Try-catch blocks used for file I/O and configuration loading (see `config.ts`, lines 36-54)
-- Phase execution wrapped in try-catch to capture and report errors (see `Phase.ts`, lines 21-43)
-- Errors converted to strings using: `error instanceof Error ? error.message : String(error)`
-- Error messages logged to console.error with context prefix (e.g., `[phase-name] Phase failed...`)
-- Functions throw errors for validation failures (see `ConfigLoader.validateConfig`)
-- Warning logs used for non-fatal issues (e.g., `console.warn('Could not read git information:', error)`)
+- Throw `Error` with descriptive messages on invalid config or runtime failures in `packages/core/src/config.ts`, `packages/cli/src/index.ts`, `packages/runtimes/openai/src/index.ts`, `packages/runtimes/copilot/src/index.ts`
+- Return structured error arrays with `ok`/`success` flags for validations and stage execution in `packages/core/src/budgets.ts`, `packages/core/src/scope.ts`, `packages/core/src/runner.ts`, `packages/core/src/schema.ts`
 
 ## Logging
 
-**Framework:** Native `console` object (no logging library)
+**Framework:** console
 
 **Patterns:**
-- Informational logs: `console.log()` with context prefix in brackets (e.g., `[scan] Starting phase...`)
-- Phase progress: Logged with duration timing (milliseconds)
-- Warnings: `console.warn()` for recoverable issues (e.g., missing configuration file, parse errors)
-- Errors: `console.error()` for failures and exceptions
-- Visual indicators used: checkmark (✅), error cross (❌), wrench (🔧) for status
-- Logs include timing information: `Date.now() - startTime` for performance tracking
-
-Example from `Phase.ts` (lines 18-25):
-```typescript
-console.log(`[${this.name}] Starting phase...`);
-const startTime = Date.now();
-// ... execution ...
-const duration = Date.now() - startTime;
-console.log(`[${this.name}] Phase completed in ${duration}ms`);
-```
+- CLI prints progress and outputs using `console.log` in `packages/cli/src/index.ts`
+- Stage runner logs via injected logger (`context.logger.log`) in `packages/core/src/runner.ts`
 
 ## Comments
 
 **When to Comment:**
-- File-level comments use JSDoc format for public classes and modules
-- Regex patterns require inline comments explaining the pattern (see `ScanPhase.ts`, line 6-7)
-- Complex logic receives explanatory comments (e.g., git URL parsing explanation)
-- Validation rules documented in comments (e.g., version format requirements)
+- Rare; only used for non-obvious behavior like the dynamic import note in `packages/cli/src/index.ts`
 
 **JSDoc/TSDoc:**
-- All public classes documented with JSDoc blocks
-- All public methods include JSDoc with `@param` and `@returns` annotations
-- All interfaces include JSDoc descriptions for properties
-- Example from `Phase.ts`:
-```typescript
-/**
- * Base class for all phases
- */
-export abstract class Phase {
-  /**
-   * Phase name
-   */
-  abstract name: string;
-
-  /**
-   * Execute the phase
-   * @param context Groundkeeper context
-   * @returns Phase result
-   */
-  async execute(context: GroundkeeperContext): Promise<PhaseResult>
-```
+- Not detected in source files such as `packages/core/src/index.ts`; CONTRIBUTING guidance requests JSDoc for public APIs in `CONTRIBUTING.md`
 
 ## Function Design
 
-**Size:** Generally kept between 20-50 lines; complex phases use private helper methods
+**Size:**
+- Functions are small and single-purpose with early returns, e.g. `collectRepoFacts` in `packages/core/src/repo.ts` and `validateSchema` in `packages/core/src/schema.ts`
 
 **Parameters:**
-- Single context object passed to phase methods for consistency (see phase `run()` signature)
-- Helper methods may take specific typed parameters (e.g., `private analyzeTask(task: any, context: GroundkeeperContext)`)
-- Optional parameters use TypeScript optional operator (`?`)
+- Explicitly typed parameters and generics are common, e.g. `runStages<Input, Output>` in `packages/core/src/runner.ts` and `loadAgentConfig(configPath: string)` in `packages/core/src/config.ts`
 
 **Return Values:**
-- Async functions return typed Promises (e.g., `Promise<PhaseResult>`)
-- Functions return descriptive objects with multiple properties rather than primitives
-- Null returns used sparingly; prefer empty arrays or default values
-
-Examples from phases:
-- `ScanPhase.run()` returns `Promise<ScanResult>` with nested structure
-- `AnalyzePhase.run()` returns `Promise<AnalysisResult>` with findings and summary
-- Config methods return merged configuration objects or validation booleans
+- Prefer plain objects or typed result shapes, e.g. `ScopeCheckResult` in `packages/core/src/scope.ts` and `BudgetCheckResult` in `packages/core/src/budgets.ts`
 
 ## Module Design
 
 **Exports:**
-- Barrel files used in `/phases` and root `index.ts`
-- Named exports for classes and types: `export { Phase }`, `export * from './types'`
-- All phases exported from `phases/index.ts` for convenience
+- Named exports only; no default exports in `packages/core/src/runner.ts`, `packages/core/src/config.ts`, `packages/runtimes/openai/src/index.ts`
 
 **Barrel Files:**
-- `src/index.ts`: Exports main class, config loader, types, and all phases
-- `src/phases/index.ts`: Exports all phase classes and base Phase class
-
-Example from `src/index.ts`:
-```typescript
-export { Groundkeeper } from './groundkeeper';
-export { ConfigLoader } from './config';
-export * from './types';
-export * from './phases';
-```
+- Centralized exports via `packages/core/src/index.ts`
 
 ---
 
-*Convention analysis: 2026-01-23*
+*Convention analysis: 2026-02-09*
