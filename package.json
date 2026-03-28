@@ -1,6 +1,6 @@
 {
   "name": "groundkeeper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "GitHub Actions repository maintenance tool",
   "main": "dist/cli/src/index.js",
   "bin": {
